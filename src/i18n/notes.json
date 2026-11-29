@@ -341,6 +341,7 @@
   "ui.import.notImage": "Error message shown when the chosen file isn't a picture (used by the standings photo and team screenshot imports).",
   "ui.import.ocrLoading": "Progress text while the text-reading engine is downloaded.",
   "ui.import.limitless.loadError": "Limitless is a tournament website.",
+  "ui.import.limitless.notFinished": "Shown when Limitless (a tournament website) won't share an event because its organizer hasn't ended it there yet.",
   "ui.import.pokepaste.pasteLink": "Error message. pokepast.es is a website for sharing teams; Showdown is a battle simulator.",
   "ui.import.pokepaste.loadError": "{status} is a web error code such as 404.",
   "ui.import.replay.notFound": "{id} is the replay's code from the link.",

@@ -631,6 +631,7 @@
   "ui.import.notImage": "That file isn’t an image.",
   "ui.import.ocrLoading": "Loading text recognition (first time takes a moment)…",
   "ui.import.limitless.loadError": "Couldn't load that tournament from Limitless. Check the link.",
+  "ui.import.limitless.notFinished": "This tournament isn't finished on Limitless yet. Once the organizer ends it there, try again.",
   "ui.import.pokepaste.pasteLink": "Paste a pokepast.es link or a Showdown team export.",
   "ui.import.pokepaste.loadError": "Couldn't load that paste ({status}). Check the link.",
   "ui.import.pokepaste.onlyPokepaste": "Only pokepast.es links are supported.",

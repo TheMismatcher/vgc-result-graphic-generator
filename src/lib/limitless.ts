@@ -35,13 +35,19 @@ export function limitlessId(input: string): string | null {
   return m ? m[1].toLowerCase() : null
 }
 
+/** Limitless won't share an event until its organizer ends it there; say so instead of "check the link". */
+export async function limitlessError(res: Response): Promise<Error> {
+  const body = await res.text().catch(() => '')
+  return new Error(t(/not finished/i.test(body) ? 'ui.import.limitless.notFinished' : 'ui.import.limitless.loadError'))
+}
+
 export async function importLimitless(id: string, top: number): Promise<LimitlessImport> {
   const [detailsRes, standingsRes, pairingsRes] = await Promise.all([
     fetch(`${API}/${id}/details`),
     fetch(`${API}/${id}/standings`),
     fetch(`${API}/${id}/pairings`),
   ])
-  if (!detailsRes.ok || !standingsRes.ok) throw new Error(t('ui.import.limitless.loadError'))
+  if (!detailsRes.ok || !standingsRes.ok) throw await limitlessError(detailsRes.ok ? standingsRes : detailsRes)
   const details: LimitlessDetails = await detailsRes.json()
   const standings: LimitlessStanding[] = await standingsRes.json()
   const pairings = pairingsRes.ok ? await pairingsRes.json() : []
@@ -106,7 +112,7 @@ function usageFrom(standings: LimitlessStanding[]) {
 /** Usage: count the whole field, or just the top N; plus the event details the Usage graphic prints. */
 export async function importLimitlessUsage(id: string, countTop: number | null) {
   const [detailsRes, res] = await Promise.all([fetch(`${API}/${id}/details`), fetch(`${API}/${id}/standings`)])
-  if (!res.ok) throw new Error(t('ui.import.limitless.loadError'))
+  if (!res.ok) throw await limitlessError(res)
   const ranked = rankedStandings(await res.json())
   // The details are a bonus: if they don't load, the usage still does.
   const tournament = detailsRes.ok ? tournamentFrom(await detailsRes.json()) : null

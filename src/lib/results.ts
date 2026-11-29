@@ -11,7 +11,7 @@
 import type { Mon } from '../types'
 import { resolveItem, resolvePokemon } from '../data/dex'
 import { emptyMon } from './state'
-import { formatRecord, limitlessId, rankedStandings, toTeam, type LimitlessStanding } from './limitless'
+import { formatRecord, limitlessError, limitlessId, rankedStandings, toTeam, type LimitlessStanding } from './limitless'
 import { resolveRk9Species } from './rk9'
 import { proxyGet } from './proxy'
 import { t } from '../i18n'
@@ -58,7 +58,7 @@ export async function loadResults(link: ResultsLink): Promise<{ event: string; e
 async function loadLimitless(id: string) {
   const api = `https://play.limitlesstcg.com/api/tournaments/${id}`
   const [detailsRes, standingsRes] = await Promise.all([fetch(`${api}/details`), fetch(`${api}/standings`)])
-  if (!detailsRes.ok || !standingsRes.ok) throw new Error(t('ui.import.limitless.loadError'))
+  if (!detailsRes.ok || !standingsRes.ok) throw await limitlessError(detailsRes.ok ? standingsRes : detailsRes)
   const details: { name: string } = await detailsRes.json()
   const standings: LimitlessStanding[] = await standingsRes.json()
   const entries = rankedStandings(standings).map((s): ResultEntry => {
