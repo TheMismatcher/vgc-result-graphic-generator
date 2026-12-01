@@ -776,6 +776,10 @@
   "gfx.usage.teamsCounted": "{count, plural, one {# team} other {# teams}} counted",
   "gfx.usage.rank": "#{n}",
 
+  "gfx.cores.title": "Top Cores",
+  "gfx.cores.teamsCounted": "{count, plural, one {# team} other {# teams}} counted",
+  "gfx.cores.rank": "#{n}",
+
   "gfx.vsResult.bestOf": "Best of {bestOf}",
   "gfx.vsResult.bestOfGames": "Best of {bestOf} · {games, plural, one {# game} other {# games}}",
   "gfx.vsResult.vs": "VS",

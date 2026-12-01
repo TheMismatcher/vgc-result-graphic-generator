@@ -32,13 +32,13 @@ export const makeCores = (theme?: SideTheme, loud = false): CoresTemplate => ({
       <header className="us-header">
         <Logo size={170} />
         <div className="us-heading">
-          <div className="dmv-title" style={{ fontSize: 84 }}>{gt('gfx.usage.title')}</div>
+          <div className="dmv-title" style={{ fontSize: 84 }}>{gt('gfx.cores.title')}</div>
           <FitText className="us-event" text={data.tournament.name} max={34} width={790} />
           {/* Every fact has a dot in front; the dot that starts each line is clipped off (see CSS),
               so a wrapped line never starts or ends with a stray dot. */}
           <div className="us-facts">
             <div className="us-facts-wrap">
-              {[...eventFacts(data), data.divisionsLine, data.totalTeams ? gt('gfx.usage.teamsCounted', { count: data.totalTeams }) : ''].filter(Boolean).map((f) => (
+              {[...eventFacts(data), data.divisionsLine, data.totalTeams ? gt('gfx.cores.teamsCounted', { count: data.totalTeams }) : ''].filter(Boolean).map((f) => (
                 <span key={f} className="us-facts-item">
                   <span className="us-dot">·</span>
                   {f}
@@ -63,8 +63,8 @@ export const makeCores = (theme?: SideTheme, loud = false): CoresTemplate => ({
               ))}
             </div>
             <div className="us-bar">
-              <div className="us-fill" style={{ width: `${Math.min(100, e.count)}%` }} />
-              <span>{e.count.toPrecision(3)}%</span>
+              <div className="us-fill" style={{ width: `${Math.min(100, e.percent)}%` }} />
+              <span>{e.percent.toPrecision(3)}%</span>
             </div>
           </div>
         ))}
