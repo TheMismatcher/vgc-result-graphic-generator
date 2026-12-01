@@ -39,7 +39,7 @@ export interface Tournament {
 
 export interface CoreEntry {
   pokemon: string[];
-  percent: number;
+  count: number;
 }
 
 export interface UsageEntry {

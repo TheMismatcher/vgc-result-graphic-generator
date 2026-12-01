@@ -47,6 +47,11 @@ export interface UsageData extends EventInfo {
   totalTeams: number
 }
 
+export interface CoresData extends EventInfo {
+  entries: { pokemon: string[]; count: number; percent: number }[]
+  totalTeams: number
+}
+
 export interface MatchData extends EventInfo {
   players: [Player, Player]
   score: [number, number]
@@ -109,6 +114,12 @@ export interface UsageTemplate extends TemplateBase {
   Component: (props: { data: UsageData }) => JSX.Element
 }
 
+export interface CoresTemplate extends TemplateBase {
+  kind: 'cores'
+  maxEntries: number
+  Component: (props: { data: CoresData }) => JSX.Element
+}
+
 export interface MatchTemplate extends TemplateBase {
   kind: 'match'
   Component: (props: { data: MatchData }) => JSX.Element
@@ -124,4 +135,4 @@ export interface TeamBattleTemplate extends TemplateBase {
   Component: (props: { data: TeamBattleData }) => JSX.Element
 }
 
-export type Template = StandingsTemplate | UsageTemplate | MatchTemplate | Day2Template | TeamBattleTemplate
+export type Template = StandingsTemplate | UsageTemplate | MatchTemplate | Day2Template | TeamBattleTemplate | CoresTemplate

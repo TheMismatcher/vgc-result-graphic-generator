@@ -3,7 +3,7 @@ import { withPixelSprites } from './shared/parts'
 import { withLoudFlip } from './shared/LoudBackground'
 // Every template the generator can output. Add new designs here.
 
-import type { Day2Template, MatchTemplate, StandingsTemplate, TeamBattleTemplate, UsageTemplate } from './types'
+import type { CoresTemplate, Day2Template, MatchTemplate, StandingsTemplate, TeamBattleTemplate, UsageTemplate } from './types'
 import { TopCutBannerWhite, TopCutClean, TopCutLoud } from './top-cut'
 import Champion, { ChampionLoud, ChampionLoudPhoto, ChampionPhoto } from './champion'
 import Usage, { UsageLoud } from './usage'
@@ -49,6 +49,7 @@ import { TradingCardClassic, TradingCardClassicPhoto, TradingCardModern, Trading
 import { EditorialChampionNight, EditorialChampionPaper, EditorialTopCutNight, EditorialTopCutPaper } from './editorial'
 
 import type { Looks, StandingsLayout, Template } from './types'
+import Cores, { CoresLoud, makeCores } from './cores'
 
 /** Layouts in picker order, with their labels. */
 export const STANDINGS_LAYOUTS: { id: StandingsLayout; label: string }[] = [
@@ -299,7 +300,8 @@ function withFlipped<T extends Template>(t: T): T[] {
     { ...flipped, style: t.style!.replace(family, `${family} Flipped`), variantOf: family, look: { ...t.look, colors: 'flipped' } },
   ]
 }
-export const USAGE_TEMPLATES: UsageTemplate[] = sideTemplates([[Usage, 'Classic'], [UsageLoud, 'Comic Book']], (t) => makeUsage(t)).flatMap(withFlipped)
+export const USAGE_TEMPLATES: UsageTemplate[] = sideTemplates([[Usage, 'Classic'], [UsageLoud, 'Comic Book']], (t) => makeUsage(t)).flatMap(withFlipped);
+export const CORES_TEMPLATES: CoresTemplate[] = sideTemplates([[Cores, 'Classic'], [CoresLoud, 'Comic Book']], (t) => makeCores(t)).flatMap(withFlipped);
 export const MATCH_TEMPLATES: MatchTemplate[] = sideTemplates([[VsResult, 'Classic'], [VsResultLoud, 'Comic Book'], [VsResultPoster, 'Comic Book Poster']], (t) => makeVsResult(t)).flatMap(withFlipped)
 // Team Battle Win / Loss (from the posting team's side, on the left) as a Result switch on the style's card.
 // Trial styles: Mosaic, Route 119, Sinnoh Snow, Spear Pillar.

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { AppState, CoreEntry, UsageEntry } from '../types'
 import { importLimitlessUsage, limitlessId } from '../lib/limitless'
-import { USAGE_TEMPLATES } from '../templates/registry'
+import { CORES_TEMPLATES, USAGE_TEMPLATES } from '../templates/registry'
 import { POKEMON, sprites } from '../data/dex'
 import { eventInfo } from '../lib/event'
 import { percent } from '../lib/usage'
@@ -15,9 +15,8 @@ const POKEMON_OPTIONS: Option[] = POKEMON.map((p) => ({ id: p.id, label: p.name,
 
 export function CoresPage({ state, setState }: { state: AppState; setState: (fn: (s: AppState) => AppState) => void }) {
 	const event = eventInfo(state.tournament)
-	const { entries, totalTeams, countTop } = state.usage
+	const { entries, totalTeams, countTop } = state.cores
 	const setCores = (patch: Partial<AppState['cores']>) => setState((s) => ({ ...s, cores: { ...s.cores, ...patch } }))
-	const setEntries = (fn: (e: UsageEntry[]) => UsageEntry[]) => setState((s) => ({ ...s, usage: { ...s.usage, entries: fn(s.usage.entries) } }))
 	const total = Number(totalTeams) || 0
 
 	const calculate = () => {
@@ -75,20 +74,20 @@ export function CoresPage({ state, setState }: { state: AppState; setState: (fn:
 				const key = JSON.stringify(combo);
 				const existing = counts.get(key);
 				const current = existing
-					? { pokemon:combo, percent: existing.percent + 1 }
-					: { pokemon:combo, percent: 1 };
+					? { pokemon:combo, count: existing.count + 1 }
+					: { pokemon:combo, count: 1 };
 
 				counts.set(key, current);
 			}
 		}
 
 		const countsList = Array.from(counts.values());
-		countsList.sort((a, b) => b.percent - a.percent);
+		countsList.sort((a, b) => b.count - a.count);
 		countsList.forEach((entry) => {
-			entry.percent = (entry.percent / sets.length) * 100;
+			entry.count = (entry.count / sets.length) * 100;
 		});
-		console.log(countsList.slice(0, sets.length > 10 ? 10 : sets.length))
-		return countsList.slice(0, sets.length > 10 ? 10 : sets.length);
+		console.log(countsList.slice(0, sets.length > 6 ? 6 : sets.length))
+		return countsList.slice(0, sets.length > 6 ? 6 : sets.length);
 	}
 
 	return (
@@ -128,7 +127,7 @@ export function CoresPage({ state, setState }: { state: AppState; setState: (fn:
 
 			<div className="lg:sticky lg:top-4 lg:self-start lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto lg:overscroll-contain">
 				<Preview
-					templates={USAGE_TEMPLATES}
+					templates={CORES_TEMPLATES}
 					selectedId={state.templates.usage}
 					onSelect={(id) => setState((s) => ({ ...s, templates: { ...s.templates, usage: id } }))}
 					filenameBase={`${state.tournament.name} usage`}
@@ -137,7 +136,7 @@ export function CoresPage({ state, setState }: { state: AppState; setState: (fn:
 							data={{
 								...event,
 								totalTeams: total,
-								entries: sorted.slice(0, t.maxEntries).map((e) => ({ ...e, percent: percent(e.count, total) })),
+								entries: sorted.slice(0, t.maxEntries).map((e) => ({ ...e, percent: total > 0 ? Math.round((e.count / total) * 1000) / 10 : 0 })),
 							}}
 						/>
 					)}
