@@ -1,6 +1,4 @@
-import { useState } from 'react'
-import type { AppState, CoreEntry } from '../types'
-import { importLimitlessUsage, limitlessId } from '../lib/limitless'
+import type { AppState, CoreEntry} from '../types'
 import { CORES_TEMPLATES } from '../templates/registry'
 import { eventInfo } from '../lib/event'
 import { percent } from '../lib/usage'
@@ -17,37 +15,12 @@ export function CoresPage({ state, setState }: { state: AppState; setState: (fn:
 
 	const calculate = () => {
 		const teams = state.players.slice(0, Number(countTop) || state.players.length).filter((p) => p.team.some((m) => m.pokemon)).map(x => x.team.map(n => n.pokemon))
-		setCores({ entries: findMostCommonSubCombo(teams, 2), totalTeams: teams.length })
+		const entries = findMostCommonSubCombo(teams, 2);
+		setCores({ entries: entries, totalTeams: teams.length });
+		return entries;
 	}
 
 	const sorted = entries.filter((e) => e.pokemon).slice().sort((a, b) => b.count - a.count)
-
-
-	const [link, setLink] = useState('')
-	const [limitlessTop, setLimitlessTop] = useState<number | ''>('')
-	const [busy, setBusy] = useState(false)
-	const [message, setMessage] = useState('')
-	const fromLimitless = async () => {
-		const id = limitlessId(link)
-		if (!id) return setMessage(t('ui.import.limitless.pasteLink'))
-		setBusy(true)
-		setMessage('')
-		try {
-			const result = await importLimitlessUsage(id, limitlessTop || null)
-			// The event details go to the shared tournament (the same one the Standings tab shows).
-			setState((s) => ({
-				...s,
-				tournament: result.tournament ? { ...s.tournament, ...result.tournament } : s.tournament,
-				usage: { ...s.usage, entries: result.entries, totalTeams: result.totalTeams },
-			}))
-			calculate();
-			setMessage(t('ui.usage.counted', { count: result.totalTeams }))
-		} catch (e) {
-			setMessage(e instanceof Error ? e.message : String(e))
-		} finally {
-			setBusy(false)
-		}
-	}
 
 	function findMostCommonSubCombo(sets: string[][], size: number): CoreEntry[]{
 		const counts = new Map<string, CoreEntry>();
@@ -85,22 +58,6 @@ export function CoresPage({ state, setState }: { state: AppState; setState: (fn:
 	return (
 		<div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
 			<div className="space-y-4">
-				<Card className="space-y-3">
-					<h2 className="text-lg font-bold text-slate-900">{t('ui.usage.fromLimitless')}</h2>
-					<p className="text-sm text-slate-600">{t('ui.usage.limitlessIntro')}</p>
-					<div className="flex flex-wrap items-end gap-2">
-						<Field label={t('ui.import.limitless.link')} className="min-w-0 flex-1">
-							<Input placeholder={t('ui.import.limitless.linkPlaceholder')} value={link} onChange={(e) => setLink(e.target.value)} />
-						</Field>
-						<Field label={t('ui.usage.countTop')} className="w-24">
-							<Input type="number" min={1} placeholder={t('ui.usage.countTopPlaceholder')} value={limitlessTop} onChange={(e) => setLimitlessTop(e.target.value === '' ? '' : Number(e.target.value))} />
-						</Field>
-						<Button variant="primary" disabled={busy} onClick={fromLimitless}>{busy ? t('ui.usage.counting') : t('ui.usage.importUsage')}</Button>
-					</div>
-					{message && <p className="text-sm text-slate-700">{message}</p>}
-				</Card>
-
-				{/* The Usage graphic prints the event's name, type, date, players and format: enterable here too. */}
 				<TournamentForm value={state.tournament} onChange={(tournament) => setState((s) => ({ ...s, tournament }))} />
 
 				<Card className="space-y-3">
