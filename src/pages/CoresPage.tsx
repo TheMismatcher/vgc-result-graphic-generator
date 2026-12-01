@@ -79,10 +79,6 @@ export function CoresPage({ state, setState }: { state: AppState; setState: (fn:
 
 		const countsList = Array.from(counts.values());
 		countsList.sort((a, b) => b.count - a.count);
-		countsList.forEach((entry) => {
-			entry.count = (entry.count / sets.length) * 100;
-		});
-		console.log(countsList.slice(0, sets.length > 6 ? 6 : sets.length))
 		return countsList.slice(0, sets.length > 6 ? 6 : sets.length);
 	}
 
