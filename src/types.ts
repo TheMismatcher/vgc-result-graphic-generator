@@ -37,6 +37,11 @@ export interface Tournament {
   deck?: string // Sports Page: own subheadline (the line under the headline); empty = automatic
 }
 
+export interface CoreEntry {
+  pokemon: string[];
+  percent: number;
+}
+
 export interface UsageEntry {
   pokemon: string
   count: number
@@ -127,6 +132,7 @@ export interface AppState {
   players: Player[] // ordered by placing: index 0 = 1st place
   bracket: Bracket
   usage: { entries: UsageEntry[]; totalTeams: number | ''; countTop: number | '' }
+  cores: { entries: CoreEntry[]; totalTeams: number | ''; countTop: number | '' }
   match: Match
   day2: Day2
   teamBattle: TeamBattle

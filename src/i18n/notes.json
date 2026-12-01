@@ -52,6 +52,7 @@
   "ui.app.footer.credits": "Generator: small link at the bottom of every tab to the Credits page's Privacy section (/credits/#privacy). Short label.",
   "ui.app.tab.standings": "Tab name; printed in capitals. Also listed on the home page's Graphics Generator card.",
   "ui.app.tab.usage": "Tab name; printed in capitals. Pokémon usage statistics. Also listed on the home page's Graphics Generator card.",
+  "ui.app.tab.cores": "Tab name; printed in capitals. Pokémon core usage statistics. Also listed on the home page's Graphics Generator card.",
   "ui.app.tab.replay": "Tab name; printed in capitals. Also listed on the home page's Graphics Generator card.",
   "ui.app.tab.teamBattle": "Tab name; printed in capitals. Also listed on the home page's Graphics Generator card.",
   "ui.app.tab.day2": "Tab name; printed in capitals. Also listed on the home page's Graphics Generator card.",

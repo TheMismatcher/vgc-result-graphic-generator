@@ -9,6 +9,7 @@ import { sampleState } from './lib/sample'
 import { openTournamentFile, saveTournamentFile } from './lib/files'
 import { StandingsPage } from './pages/StandingsPage'
 import { UsagePage } from './pages/UsagePage'
+import { CoresPage } from './pages/CoresPage'
 import { ReplayPage } from './pages/ReplayPage'
 import { BrandingPage } from './pages/BrandingPage'
 import { Day2Page } from './pages/Day2Page'
@@ -17,11 +18,12 @@ import { Button } from './components/ui'
 import { useDialog } from './components/Dialog'
 import { markTourSeen, Tour, tourSeen, TOUR_START_EVENT } from './components/Tour'
 
-type Tab = 'standings' | 'usage' | 'replay' | 'teamBattle' | 'day2' | 'branding'
+type Tab = 'standings' | 'usage' | 'cores' | 'replay' | 'teamBattle' | 'day2' | 'branding'
 
 const TABS: { id: Tab; label: UiKey }[] = [
   { id: 'standings', label: 'ui.app.tab.standings' },
   { id: 'usage', label: 'ui.app.tab.usage' },
+  { id: 'cores', label: 'ui.app.tab.cores' },
   { id: 'replay', label: 'ui.app.tab.replay' },
   { id: 'teamBattle', label: 'ui.app.tab.teamBattle' },
   { id: 'day2', label: 'ui.app.tab.day2' },
@@ -165,6 +167,7 @@ export default function App() {
       <main className="mx-auto max-w-7xl px-4 py-6">
         {tab === 'standings' && <StandingsPage state={state} setState={setState} />}
         {tab === 'usage' && <UsagePage state={state} setState={setState} />}
+        {tab === 'cores' && <CoresPage state={state} setState={setState} />}
         {tab === 'replay' && <ReplayPage state={state} setState={setState} />}
         {tab === 'teamBattle' && <TeamBattlePage state={state} setState={setState} />}
         {tab === 'day2' && <Day2Page state={state} setState={setState} />}
