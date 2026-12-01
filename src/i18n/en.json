@@ -722,6 +722,7 @@
   "term.energy.colorless": "Colorless",
 
   "term.eventType.grassroots": "Grassroots",
+  "term.eventType.league": "Sanctioned League Event",
   "term.eventType.challenge": "League Challenge",
   "term.eventType.cup": "League Cup",
   "term.eventType.regional": "Regional Championship",

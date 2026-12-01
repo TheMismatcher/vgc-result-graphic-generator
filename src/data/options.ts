@@ -17,6 +17,7 @@ export const FORMATS: Format[] = [
 // the catalog (term.eventType.<id>): eventTypeKey() for t() in the website, tournamentTypeName() on graphics.
 export const TOURNAMENT_TYPES = [
   { id: 'grassroots', name: 'Grassroots' },
+  { id: 'league', name: 'Sanctioned League Event' },
   { id: 'challenge', name: 'League Challenge' },
   { id: 'cup', name: 'League Cup' },
   { id: 'regional', name: 'Regional Championship' },
