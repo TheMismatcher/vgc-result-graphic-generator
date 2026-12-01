@@ -64,7 +64,7 @@ export const makeCores = (theme?: SideTheme, loud = false): CoresTemplate => ({
             </div>
             <div className="us-bar">
               <div className="us-fill" style={{ width: `${Math.min(100, e.count)}%` }} />
-              <span>{e.count}%</span>
+              <span>{e.count.toPrecision(3)}%</span>
             </div>
           </div>
         ))}

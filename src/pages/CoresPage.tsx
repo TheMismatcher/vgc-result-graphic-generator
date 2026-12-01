@@ -1,17 +1,13 @@
 import { useState } from 'react'
-import type { AppState, CoreEntry, UsageEntry } from '../types'
+import type { AppState, CoreEntry } from '../types'
 import { importLimitlessUsage, limitlessId } from '../lib/limitless'
-import { CORES_TEMPLATES, USAGE_TEMPLATES } from '../templates/registry'
-import { POKEMON, sprites } from '../data/dex'
+import { CORES_TEMPLATES } from '../templates/registry'
 import { eventInfo } from '../lib/event'
 import { percent } from '../lib/usage'
-import { Combobox, type Option } from '../components/Combobox'
 import { Preview } from '../components/Preview'
 import { Button, Card, Field, Input } from '../components/ui'
 import { TournamentForm } from '../components/TournamentForm'
 import { t } from '../i18n'
-
-const POKEMON_OPTIONS: Option[] = POKEMON.map((p) => ({ id: p.id, label: p.name, icon: sprites.icon(p.id) }))
 
 export function CoresPage({ state, setState }: { state: AppState; setState: (fn: (s: AppState) => AppState) => void }) {
 	const event = eventInfo(state.tournament)
@@ -136,7 +132,7 @@ export function CoresPage({ state, setState }: { state: AppState; setState: (fn:
 							data={{
 								...event,
 								totalTeams: total,
-								entries: sorted.slice(0, t.maxEntries).map((e) => ({ ...e, percent: total > 0 ? Math.round((e.count / total) * 1000) / 10 : 0 })),
+								entries: sorted.slice(0, t.maxEntries).map((e) => ({ ...e, percent: percent(e.count, total) })),
 							}}
 						/>
 					)}
