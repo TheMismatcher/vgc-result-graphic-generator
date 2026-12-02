@@ -14,6 +14,7 @@ import '../../arena/arena.css'
 import './arena.css'
 import { gt } from '../../../i18n'
 import { gtFormatName } from '../../../data/options'
+import { teamResult } from '../../shared/format'
 
 const W = 1080
 const H = 1350
@@ -35,7 +36,7 @@ export const makeArenaResult = (result: 'win' | 'loss', theme: SideTheme): TeamB
     const grid = rowH >= 180 // few sets: each team as a 3 x 2 grid of bigger Pokémon
     const mon = grid ? Math.min(86, Math.floor((rowH - 60) / 2)) : Math.min(58, Math.floor(rowH * 0.56))
     const us = a.name || gt('gfx.teamBattle.yourTeam')
-    const headline = result === 'win' ? gt('gfx.teamBattle.winScore', { team: us, score1: data.score[0], score2: data.score[1] }) : gt('gfx.teamBattle.fallScore', { team: us, score1: data.score[0], score2: data.score[1] })
+    const headline = teamResult(result === 'win' ? 'win' : 'fall', us, data.score, a.grammar)
     const facts = [data.league, data.week, gt('gfx.teamBattle.setCount', { count: data.sets.length }), gtFormatName(data.format.name)].filter(Boolean).join('  ·  ')
     const plates = [
       { team: a, fallback: gt('gfx.teamBattle.teamA'), side: 'left', won: result === 'win' },

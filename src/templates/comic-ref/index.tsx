@@ -10,6 +10,7 @@ import type { MatchTemplate, TeamBattleTemplate } from '../types'
 import { FitText, Logo, MonSprite, PlayerPhoto, textWidth, useFontsReady } from '../shared/parts'
 import './comic-ref.css'
 import { gt } from '../../i18n'
+import { teamResult } from '../shared/format'
 
 const S = 1080
 
@@ -157,11 +158,11 @@ const makeTeamBattlePoster = (result: PosterResult): TeamBattleTemplate => ({
     const us = a.name || gt('gfx.teamBattle.teamA')
     const strip =
       result === 'win'
-        ? [gt('gfx.teamBattle.winLine', { team: us }), `${data.score[0]} - ${data.score[1]}`]
+        ? [teamResult('win', us, undefined, a.grammar), `${data.score[0]} - ${data.score[1]}`]
         : result === 'loss'
-          ? [gt('gfx.teamBattle.fallLine', { team: us }), `${data.score[0]} - ${data.score[1]}`]
+          ? [teamResult('fall', us, undefined, a.grammar), `${data.score[0]} - ${data.score[1]}`]
           : winner
-            ? [gt('gfx.teamBattle.winLine', { team: winner }), score]
+            ? [teamResult('win', winner, undefined, data.winner === null ? 'auto' : data.teams[data.winner].grammar), score]
             : [data.league || gt('gfx.teamBattle.title'), score]
     return (
       <div className={`dmv cr cr-tb cr-${result} ${useContext(PosterFlip) ? 'cr-flip' : ''}`} style={{ width: S, height: S }}>

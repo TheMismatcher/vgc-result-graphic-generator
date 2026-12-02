@@ -89,6 +89,9 @@ const TYPE_KEYS: Record<string, UiKey & GfxKey> = {
 /** A Tera / Pokémon type's name for the website (and graphics via `gtTypeName`). */
 export const typeName = (id: string) => (TYPE_KEYS[id] ? t(TYPE_KEYS[id]) : id)
 
+/** The "Custom Format" option: the organizer's own rules, so Tera is opt-in ("Show Tera types", off by default). */
+export const CUSTOM_FORMAT = 'Custom Format'
+
 export const formatByName = (name: string) => FORMATS.find((f) => f.name === name) ?? FORMATS[0]
 export const eventTypeKey = (id: string) => `term.eventType.${id}` as UiKey & GfxKey
 /** The event type as printed on graphics. */

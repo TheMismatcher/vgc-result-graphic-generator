@@ -15,6 +15,7 @@ import { TeamName } from './shared'
 import './mega.css'
 import { gt } from '../../../i18n'
 import { gtFormatName } from '../../../data/options'
+import { teamResult } from '../../shared/format'
 
 const W = 1080
 const H = 1350
@@ -88,7 +89,7 @@ export const makeMegaResult = (result: 'win' | 'loss', theme: SideTheme): TeamBa
         </div>
 
         <footer className="tbx-mg-foot">
-          <FitText className="tbx-mg-foot-title" text={result === 'win' ? gt('gfx.teamBattle.winScore', { team: us, score1: data.score[0], score2: data.score[1] }) : gt('gfx.teamBattle.fallScore', { team: us, score1: data.score[0], score2: data.score[1] })} max={40} width={960} min={22} italic={false} />
+          <FitText className="tbx-mg-foot-title" text={teamResult(result === 'win' ? 'win' : 'fall', us, data.score, a.grammar)} max={40} width={960} min={22} italic={false} />
           <div className="tbx-mg-foot-facts">{facts}</div>
         </footer>
       </div>

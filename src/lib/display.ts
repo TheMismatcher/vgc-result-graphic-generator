@@ -10,6 +10,11 @@ export interface Display {
   setShowMegas: (on: boolean) => void
   showCP: boolean
   setShowCP: (on: boolean) => void
+  /** "Show Tera types": the Tera icon on each Pokémon, in formats with Terastal (the checkbox only shows for those). */
+  showTera: boolean
+  setShowTera: (on: boolean) => void
+  /** The event's format uses Terastal (the official ones that do, and Custom Format). */
+  teraFormat: boolean
   cpEvent: 'challenge' | 'cup'
   setCpEvent: (event: 'challenge' | 'cup') => void
   /** Styles with switches open the way they were last set (Glass or Solid, Classic or Modern, ...). */
@@ -34,6 +39,9 @@ export const DisplayContext = createContext<Display>({
   setShowMegas: () => {},
   showCP: false,
   setShowCP: () => {},
+  showTera: true,
+  setShowTera: () => {},
+  teraFormat: false,
   cpEvent: 'cup',
   setCpEvent: () => {},
   looks: DEFAULT_LOOKS,

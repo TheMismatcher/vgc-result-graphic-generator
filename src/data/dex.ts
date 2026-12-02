@@ -34,6 +34,8 @@ export const sprites = {
   icon: (id: string) => asset(`sprites/pokemon/${id}.png`),
   /** HOME 3D render, for graphics. */
   render: (id: string) => asset(`sprites/home/${id}.png`),
+  /** The official Tera Type icon (Scarlet & Violet's crystal, from Showdown's sprites), by type id. */
+  tera: (id: string) => asset(`sprites/tera/${id}.png`),
   /** Smooth 160px bag icon when available, otherwise the small pixel icon. */
   item: (id: string) => {
     const item = itemById.get(id)
