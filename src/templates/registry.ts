@@ -18,7 +18,7 @@ import { makeBookResult } from './team-battle/designs/book'
 import { makeMegaResult } from './team-battle/designs/mega'
 import Day2Clean from './day2/clean'
 import { Day2ArenaGrid, Day2ArenaSpotlight, Day2ArenaSunset, Day2CardClassic, Day2CardModern, Day2ComicBook, Day2Classic } from './day2/styles'
-import { Day2CustomGlass, Day2CustomLight } from './day2/glass'
+import { Day2CustomGlass, Day2CustomLight, makeDay2Place } from './day2/glass'
 import { RegionalMosaic, RegionalMosaicContrast } from './day2/mosaic'
 import { EventEditorialNight, EventEditorialPaper } from './day2/editorial'
 import TeamBattle, { TeamBattleLoss, TeamBattleLossLoud, TeamBattleLoud, TeamBattleLoudWin, TeamBattleWin } from './team-battle'
@@ -40,7 +40,7 @@ import { BattleTower, Ghost, Hoenn, Pokedex, PokedexChampion } from './eras/more
 import { GhostPixel, GhostPixelDense, GhostPixelGlass, GhostPixelGlassTeam, GhostPixelGlassLine } from './eras/ghostpixel'
 import { Glimwood, KantoGameBoy, Route201, Unova } from './eras'
 import { GlimwoodOfficial, SnowpointFull, SnowpointFullGlass, Route217, Route217Glass, AcuityLakefront, AcuityLakefrontGlass, EcruteakBellchime, EcruteakBellchimeGlass, EcruteakTown, EcruteakTownGlass, TinTowerSummit, TinTowerSummitGlass, ScarletBook, VioletBook, Route201Tiles, Route201TilesGlass, Route119, Route119Bridge, Route119BridgeGlass, Route119Glass, Route120, Route120Glass, SpearPillarArt, SpearPillarHall, SpearPillarHallChampion, SpearPillarHallChampionGlass, SpearPillarCutscene, SpearPillarCutsceneGlass, CustomGlass, CustomLight } from './places'
-import { PLACE_LAYOUTS, placeSideThemeInWeather, spearPillarResultTheme } from './themes/places'
+import { PLACE_LAYOUTS, PLACES, placeSideThemeInWeather, spearPillarResultTheme } from './themes/places'
 import { DynamaxCloud, DynamaxCloudLayouts, FX_SIDE_THEMES, sideFx, TeraRaidDen, TeraRaidDenLayouts, TeraRaidDenPrism, TeraRaidDenPrismLayouts } from './power/recreated'
 import { MosaicGradient, MosaicSquaresGradient, MosaicTintGlass, MosaicTintGlassShadow, MosaicTintSemiShadow, MosaicTintSolid, MosaicTintSolidShadow } from './mosaic'
 import { DynamaxTopCut, MegaTopCut, TerastalTopCut } from './power'
@@ -256,6 +256,13 @@ export const STANDINGS_TEMPLATES: StandingsTemplate[] = [
   ...tag('Dynamax', [[DynamaxTopCut, 'topcut'], ...DynamaxLayouts]),
   ...retire('Dynamax Cloud', [[DynamaxCloud, 'topcut'], ...DynamaxCloudLayouts]),
 ]
+// Usage / Replay / Team Battle use the Standings picker too (style cards and switches, no layouts). Each
+// themed version shares its theme id with a Standings style, so it takes that style's card name, switches,
+// retirement and place in the order from there (via the style's Bracket, which every themed style has).
+const STANDINGS_BY_THEME = new Map(STANDINGS_TEMPLATES.filter((t) => t.layout === 'bracket').map((t) => [t.id.replace(/-bracket$/, ''), t]))
+const STYLE_ORDER = [...new Set(STANDINGS_TEMPLATES.map((t) => t.variantOf ?? t.style))]
+// Event Results' map styles: the Game Scenes card's styles, Spear Pillar and the Scarlet / Violet Books.
+const DAY2_PLACE_STYLES = new Set([...CONDENSED_STYLES.find((g) => g.card === 'Game Scenes')!.members.map(([style]) => style), 'Spear Pillar', 'Scarlet/Violet Book'])
 // Event Results: styles in the Standings picker (style cards, no layouts). First = the default.
 const day2 = (style: string, t: Day2Template): Day2Template => ({ ...t, style })
 export const DAY2_TEMPLATES: Day2Template[] = [
@@ -274,13 +281,14 @@ export const DAY2_TEMPLATES: Day2Template[] = [
   { ...Day2CustomLight, style: 'Custom Glass Light' },
   Day2CardClassic,
   Day2CardModern,
+  // Map styles: each version of Sinnoh Snow, Ecruteak City, Route 119, Glimwood Tangle, Spear Pillar and the
+  // Scarlet / Violet Books, with the Standings style's card name, switches (Map, Panels, ...) and order.
+  ...PLACES.map((p) => [p, STANDINGS_BY_THEME.get(p.id)] as const)
+    .filter(([, s]) => s && DAY2_PLACE_STYLES.has(s.variantOf ?? s.style ?? ''))
+    .sort(([, a], [, b]) => STANDINGS_TEMPLATES.indexOf(a!) - STANDINGS_TEMPLATES.indexOf(b!))
+    .map(([p, s]): Day2Template => ({ ...makeDay2Place(p), style: s!.style, look: s!.look, variantOf: s!.variantOf, retired: s!.retired })),
 ]
 
-// Usage / Replay / Team Battle use the Standings picker too (style cards and switches, no layouts). Each
-// themed version shares its theme id with a Standings style, so it takes that style's card name, switches,
-// retirement and place in the order from there (via the style's Bracket, which every themed style has).
-const STANDINGS_BY_THEME = new Map(STANDINGS_TEMPLATES.filter((t) => t.layout === 'bracket').map((t) => [t.id.replace(/-bracket$/, ''), t]))
-const STYLE_ORDER = [...new Set(STANDINGS_TEMPLATES.map((t) => t.variantOf ?? t.style))]
 function sideTemplates<T extends Template>(own: [T, string][], themed: (theme: SideTheme & { fx?: Parameters<typeof sideFx>[1] }) => T): T[] {
   const themes = [...SIDE_THEMES.map((t) => ({ ...t, fx: undefined })), ...POWER_SIDE_THEMES.map((t) => ({ ...t, fx: undefined })), ...FX_SIDE_THEMES]
   const order = (t: T) => STYLE_ORDER.indexOf(t.variantOf ?? t.style)

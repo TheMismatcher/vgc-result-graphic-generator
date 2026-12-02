@@ -179,3 +179,40 @@
   text-overflow: ellipsis;
   text-shadow: var(--pl-text-shadow);
 }
+
+/* Spear Pillar's Champion switch, as on its Standings Champion: Hall Champion = the Arceus-gold tab and the team on the
+   Hall of Origin's glass floor; Cutscene Sky = the sky-red tab and the team in the streaked sky (themes/places.css). */
+.d2g.hoo .d2g-tab {
+  background: #e8c040;
+  border-color: #fff;
+}
+.d2g.hoo .d2g-tab .d2g-title {
+  color: #2e2628;
+  text-shadow: none;
+}
+.d2g.hoo .d2g-card {
+  background: url('../places/hall-of-origin-floor.png') 0 0 / 192px 108px repeat;
+  border-color: #e8c040;
+}
+.d2g.hoo .d2g-mon {
+  color: #2e2628;
+  text-shadow: none;
+}
+.d2g.hoo .d2g-item {
+  color: #685050;
+  text-shadow: none;
+}
+.d2g.sky .d2g-tab {
+  background: var(--sky-place);
+  border-color: #fff;
+}
+.d2g.sky .d2g-card {
+  background: var(--sky);
+  border-color: #fff;
+  box-shadow: var(--sky-glow);
+}
+.d2g.sky .d2g-mon,
+.d2g.sky .d2g-item {
+  color: #fff;
+  text-shadow: 2px 2px 0 rgba(8, 6, 20, 0.9);
+}

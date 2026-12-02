@@ -2,21 +2,27 @@
 // event. The user's photo edge to edge behind glass panels in the Branding colours (.pl-custom in places.css: the
 // Opacity slider, the Light version's white panels). The caption takes the place of the CHAMPION tab, the event's
 // badge sits top right, the name is white type straight on the photo, and the event name is the footer bar.
+// The map styles (Sinnoh Snow, Ecruteak City, Route 119, Glimwood Tangle, Spear Pillar, Scarlet / Violet Book) use
+// the same layout over their map's square crop, with each place's own panels (the --pl-* variables of its Standings style).
 
+import type { ReactNode } from 'react'
 import type { Day2Data, Day2Template } from '../types'
 import { FitText, MonSprite, PlayerPhoto } from '../shared/parts'
 import { BackdropImage } from '../../lib/backdrop'
+import { MapWall } from '../places'
+import type { Place } from '../themes/places'
 import { getItem, getPokemon } from '../../data/dex'
 import { displayPokemon, useDisplay } from '../../lib/display'
 import { gtFormatName } from '../../data/options'
 import { eventFor } from './events'
 import { gt } from '../../i18n'
 import '../places/places.css'
+import '../themes/places.css'
 import './glass.css'
 
 const SIZE = 1644
 
-function Glass({ data, light }: { data: Day2Data; light: boolean }) {
+function Glass({ data, cls, wall }: { data: Day2Data; cls: string; wall: ReactNode }) {
   const { showMegas } = useDisplay()
   const p = data.player
   const event = eventFor(data.kind)
@@ -24,8 +30,8 @@ function Glass({ data, light }: { data: Day2Data; light: boolean }) {
   const sub = [record, p.social].filter(Boolean).join('  ·  ')
   const team = Array.from({ length: 6 }, (_, i) => p.team[i])
   return (
-    <div className={`dmv d2 d2g pl-custom pl-art ${light ? 'light' : ''}`} style={{ width: SIZE, height: SIZE }}>
-      <BackdropImage width={SIZE} height={SIZE} />
+    <div className={`dmv d2 d2g ${cls}`} style={{ width: SIZE, height: SIZE }}>
+      {wall}
       <div className="pl-shade" />
 
       <div className="d2g-tab">
@@ -76,7 +82,19 @@ const customGlass = (light: boolean): Day2Template => ({
   style: light ? 'Custom Glass Light' : 'Custom Glass',
   look: { panels: light ? 'solid' : 'glass' },
   ...(light ? { variantOf: 'Custom Glass' } : {}),
-  Component: ({ data }) => <Glass data={data} light={light} />,
+  Component: ({ data }) => <Glass data={data} cls={`pl-custom pl-art ${light ? 'light' : ''}`} wall={<BackdropImage width={SIZE} height={SIZE} />} />,
 })
 export const Day2CustomGlass = customGlass(false)
 export const Day2CustomLight = customGlass(true)
+
+/** A map style's Event Results: the place's map (square crop) behind its own panels. */
+export const makeDay2Place = (p: Place): Day2Template => ({
+  kind: 'day2',
+  width: SIZE,
+  height: SIZE,
+  id: `${p.id}-day2`,
+  name: `Event Results (${p.style})`,
+  description: '',
+  style: p.style,
+  Component: ({ data }) => <Glass data={data} cls={`themed ${p.className}`} wall={<MapWall crop={p.square ?? p.crop} width={SIZE} height={SIZE} />} />,
+})
