@@ -62,6 +62,9 @@ dialog.confirm(t('ui.branding.deleteConfirm', { name, builtIn: DMV_BRAND.name })
 - **Style names and Standings descriptions** stay as they are in the registry (style names are also
   ids). The picker shows them through `styleName()` / `templateDescription()`, which read
   templates.en.json. After adding or renaming a style or changing a description, run `npm run i18n:sync`.
+- **New templates get no description** (`''`) unless they have a unique feature to point out (shuffling
+  the tiles on Mosaic, several versions to pick from, the Trading Card colour options). No description
+  that only describes the look or the layout.
 
 ### Keys
 

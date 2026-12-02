@@ -13,6 +13,9 @@ review-sheet workflow: `src/i18n/README.md`.
   text in en.json run `npm run i18n:home`; new visible text there gets a key and a `data-i18n` attribute.
 * New style, renamed style, or changed Standings description: `npm run i18n:sync` (picks it up from
   the registry), then update the sheet.
+* New templates get **no description** (leave it `''`) unless they have a unique feature worth
+  pointing out, like shuffling the tiles on Mosaic, several versions to pick from, or the Trading
+  Card colour options. Don't write one that just describes the look or the layout.
 * Don't rewrite reviewed wording in en.json by hand; changes go through the sheet and `npm run i18n:apply`.
   If a feature really needs different English for an existing key, change it in en.json and mark that
   row `Changed` in the sheet so Nicholas sees it.

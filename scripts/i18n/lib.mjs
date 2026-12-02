@@ -53,7 +53,7 @@ export async function templateText() {
         const s = styles.get(sk)
         if (s.english !== card) throw new Error(`Two style names share the key ${sk}: "${s.english}" and "${card}"`)
         s.tabs.set(tab, (s.tabs.get(tab) ?? true) && !!t.retired)
-        if (tab !== 'Standings') continue
+        if (tab !== 'Standings' || !t.description) continue // no description = nothing to translate
         const dk = descriptionKey(t.description)
         if (!descs.has(dk)) descs.set(dk, { english: t.description, uses: new Set(), live: false })
         const d = descs.get(dk)
