@@ -64,7 +64,7 @@ export default function App() {
     shuffleTiles: () => setState((s) => ({ ...s, settings: { ...s.settings, tileShuffle: (s.settings.tileShuffle ?? 0) + 1 } })),
     mosaicSolid: state.settings.mosaicSolid ?? false,
     setMosaicSolid: (on) => setState((s) => ({ ...s, settings: { ...s.settings, mosaicSolid: on } })),
-    condenseStyles: state.settings.condenseStyles ?? false,
+    condenseStyles: state.settings.condenseStyles ?? true,
     setCondenseStyles: (on) => setState((s) => ({ ...s, settings: { ...s.settings, condenseStyles: on } })),
     setLook: (group, value) => setState((s) => ({ ...s, settings: { ...s.settings, looks: { ...s.settings.looks, [group]: value } } })),
     // CP depends on whether it's a Cup or a Challenge: that's the tournament type.
@@ -132,7 +132,7 @@ export default function App() {
             <Button variant="ghost" className="text-slate-300 hover:bg-white/10" onClick={() => reset({ ...sampleState(), brand: state.brand, backdrop: state.backdrop, customPanels: state.customPanels, templates: state.templates }, t('ui.app.loadSampleMessage'))} data-tour="file">
               {t('ui.app.loadSample')}
             </Button>
-            <Button variant="ghost" className="text-slate-300 hover:bg-white/10" onClick={() => reset({ ...initialState(), brand: state.brand, backdrop: state.backdrop, customPanels: state.customPanels }, t('ui.app.startOverMessage'))} data-tour="file">
+            <Button variant="ghost" className="text-slate-300 hover:bg-white/10" onClick={() => reset({ ...initialState(), brand: state.brand, backdrop: state.backdrop, customPanels: state.customPanels, templates: state.templates, settings: state.settings }, t('ui.app.startOverMessage'))} data-tour="file">
               {t('ui.app.startOver')}
             </Button>
             <Button variant="ghost" className="text-slate-300 hover:bg-white/10" onClick={startTour}>

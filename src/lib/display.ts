@@ -42,7 +42,7 @@ export const DisplayContext = createContext<Display>({
   shuffleTiles: () => {},
   mosaicSolid: false,
   setMosaicSolid: () => {},
-  condenseStyles: false,
+  condenseStyles: true,
   setCondenseStyles: () => {},
 })
 export const useDisplay = () => useContext(DisplayContext)
