@@ -180,10 +180,6 @@
 .ed .dmv-mon img.render {
   filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.18));
 }
-.ed .dmv-mon .tera {
-  border-width: 2px;
-}
-
 .ed-cp {
   margin-left: 18px;
 }

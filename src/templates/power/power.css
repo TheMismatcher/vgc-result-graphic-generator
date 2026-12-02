@@ -122,10 +122,6 @@
 .pw .dmv-mon img.render {
   filter: var(--pw-mon-shadow);
 }
-.dmv.themed.theme-power .dmv-mon .tera,
-.pw .dmv-mon .tera {
-  border-color: #fff;
-}
 .dmv.themed.theme-power .dmv-logo,
 .pw .dmv-logo {
   border: 4px solid rgba(255, 255, 255, 0.9);

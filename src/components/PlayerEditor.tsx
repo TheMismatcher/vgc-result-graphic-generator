@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import type { Format, Mon, Player } from '../types'
 import { ITEMS, POKEMON, getPokemon, sprites } from '../data/dex'
-import { TERA_TYPES, typeName } from '../data/options'
+import { CUSTOM_FORMAT, TERA_TYPES, typeName } from '../data/options'
+import { useDisplay } from '../lib/display'
 import { importTeam } from '../lib/pokepaste'
 import { resizePhoto } from '../lib/photo'
 import { photoFrame, photoStyle } from '../templates/shared/parts'
@@ -41,6 +42,9 @@ export function PlayerEditor({
   const [showImport, setShowImport] = useState<'' | 'paste' | 'screenshot' | 'sheet'>('')
   const set = <K extends keyof Player>(key: K, v: Player[K]) => onChange({ ...player, [key]: v })
   const setMon = (i: number, mon: Partial<Mon>) => set('team', player.team.map((m, j) => (j === i ? { ...m, ...mon } : m)))
+  // Tera pickers: always in formats with Terastal; in Custom Format only once "Show Tera types" is ticked in the preview.
+  const { showTera } = useDisplay()
+  const teraShown = format.tera && (format.name !== CUSTOM_FORMAT || showTera)
 
   return (
     <div className="rounded-2xl border border-slate-200 bg-white shadow-sm">
@@ -111,19 +115,24 @@ export function PlayerEditor({
             {player.team.map((mon, i) => (
               <div key={i} className="space-y-1.5 rounded-xl bg-slate-50 p-2">
                 <Combobox options={POKEMON_OPTIONS} value={mon.pokemon} placeholder={t('ui.player.monPlaceholder', { n: i + 1 })} onChange={(id) => setMon(i, { pokemon: id })} pixelated />
-                <div className="flex gap-1.5">
+                {/* Item and Tera share a line when there's room; in a narrow card the Tera picker wraps under the item
+                    (each full width), so the item box never gets too small for its icon, name and clear button. */}
+                <div className="flex flex-wrap gap-1.5">
                   {format.items && (
-                    <div className="min-w-0 flex-1">
+                    <div className="min-w-[9rem] flex-[2_1_9rem]">
                       <Combobox options={ITEM_OPTIONS} value={mon.item} placeholder={t('ui.common.item')} onChange={(id) => setMon(i, { item: id })} />
                     </div>
                   )}
-                  {format.tera && (
-                    <Select className="w-28 py-1.5" value={mon.tera} onChange={(e) => setMon(i, { tera: e.target.value })} aria-label={t('ui.player.teraLabel')}>
-                      <option value="">{t('ui.player.teraNone')}</option>
-                      {TERA_TYPES.map((tera) => (
-                        <option key={tera.id} value={tera.id}>{typeName(tera.id)}</option>
-                      ))}
-                    </Select>
+                  {teraShown && (
+                    <div className="flex min-w-[7rem] flex-[1_1_7rem] items-center gap-1">
+                      {mon.tera && <img src={sprites.tera(mon.tera)} alt="" className="h-6 w-6 flex-none object-contain" />}
+                      <Select className="w-full min-w-0 py-1.5" value={mon.tera} onChange={(e) => setMon(i, { tera: e.target.value })} aria-label={t('ui.player.teraLabel')}>
+                        <option value="">{t('ui.player.teraNone')}</option>
+                        {TERA_TYPES.map((tera) => (
+                          <option key={tera.id} value={tera.id}>{typeName(tera.id)}</option>
+                        ))}
+                      </Select>
+                    </div>
                   )}
                 </div>
               </div>

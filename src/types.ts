@@ -84,10 +84,15 @@ export interface Day2 {
   kind?: 'regionals' | 'play' | 'internationals' | 'special' | 'worlds' // which event: badge + default colour
 }
 
+/** How a team's name reads in "… wins" / "… win": worked out from the name, or set by hand for the cases the rule
+ *  gets wrong ("Heat" takes "win"; an unusual name ending in s takes "wins"). */
+export type TeamGrammar = 'auto' | 'singular' | 'plural'
+
 export interface TeamSide {
   name: string
   logo: string // PNG data URL, or ''
   record: string // season record, e.g. "4-1"
+  grammar?: TeamGrammar // missing = 'auto'
 }
 
 export interface TeamSet {
@@ -121,6 +126,8 @@ export interface AppState {
   customPanels?: { glass: number; solid: number } // Custom Glass panel opacity (0..1) for each Panels setting
   settings: {
     showMegas: boolean
+    showTera?: boolean // "Show Tera types" (formats with Terastal): the Tera icon on each Pokémon; missing = on
+    customTera?: boolean // the same switch in Custom Format, where Tera is opt-in (pickers + icons); missing = off
     showCP: boolean
     tileShuffle?: number // Mosaic tile wall: 0 / missing = the layout from the event's name and date; "Shuffle tiles" bumps it
     mosaicSolid?: boolean // Mosaic: "Opaque boxes" (white boxes the tile wall doesn't show through)

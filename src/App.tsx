@@ -4,6 +4,7 @@ import { asset, BrandContext, resolveBrand } from './brand'
 import { BackdropContext, DEFAULT_OPACITY } from './lib/backdrop'
 import { DEFAULT_LOOKS, DisplayContext, type Display } from './lib/display'
 import { cpEventFor } from './lib/cp'
+import { CUSTOM_FORMAT, formatByName } from './data/options'
 import { initialState, isUnchanged, usePersistentState } from './lib/state'
 import { sampleState } from './lib/sample'
 import { openTournamentFile, saveTournamentFile } from './lib/files'
@@ -57,6 +58,10 @@ export default function App() {
   const display: Display = {
     showMegas: state.settings.showMegas,
     setShowMegas: (on) => setState((s) => ({ ...s, settings: { ...s.settings, showMegas: on } })),
+    // Custom Format keeps its own Tera switch, off until ticked (its rules are the organizer's); the official Terastal formats start on.
+    showTera: state.tournament.format === CUSTOM_FORMAT ? (state.settings.customTera ?? false) : (state.settings.showTera ?? true),
+    setShowTera: (on) => setState((s) => ({ ...s, settings: { ...s.settings, [s.tournament.format === CUSTOM_FORMAT ? 'customTera' : 'showTera']: on } })),
+    teraFormat: formatByName(state.tournament.format).tera,
     showCP: state.settings.showCP,
     setShowCP: (on) => setState((s) => ({ ...s, settings: { ...s.settings, showCP: on } })),
     looks: { ...DEFAULT_LOOKS, ...state.settings.looks },
