@@ -1,0 +1,789 @@
+/* ---------- Johto Poster (Sean Manges's Johto posters; layout from his black Tin Tower poster) ---------- */
+.jp {
+  /* Tin Tower: the poster's gold bars, the orange icon box, near-black type */
+  --jp-bar: linear-gradient(180deg, #f0ad45 0%, #e9a23a 55%, #e39834 100%);
+  --jp-bar-flat: #eaa43c;
+  --jp-icon: #ee7f1c;
+  --jp-ink: #1a1008;
+  --jp-on-black: #f1ae47;
+  --jp-muted: #c99a5a;
+  --jp-sub: #f4d6a6;
+  --jp-line: rgba(234, 164, 60, 0.28);
+  --jp-glow: rgba(240, 150, 50, 0.35);
+  --jp-panel: rgba(12, 6, 2, 0.46);
+  --jp-shadow: 0 2px 5px rgba(0, 0, 0, 0.75);
+  position: relative;
+  overflow: hidden;
+  background: #050505;
+  font-family: Montserrat, sans-serif;
+  font-style: normal;
+  color: var(--jp-on-black);
+}
+.jp.jp-whirl {
+  /* Whirl Islands: the ice-blue frame of its card, the deep sea for the icon box */
+  --jp-bar: linear-gradient(180deg, #e6f7ff 0%, #c4e5f8 55%, #a9d3ef 100%);
+  --jp-bar-flat: #c6e6f8;
+  --jp-icon: #3d9fd6;
+  --jp-ink: #0a2133;
+  --jp-on-black: #bfe7fb;
+  --jp-muted: #7fb3cf;
+  --jp-sub: #d9f0fd;
+  --jp-line: rgba(191, 231, 251, 0.24);
+  --jp-glow: rgba(90, 190, 240, 0.35);
+  --jp-panel: rgba(4, 26, 44, 0.5);
+  --jp-shadow: 0 2px 5px rgba(0, 20, 40, 0.8);
+}
+.jp > * {
+  position: absolute;
+}
+
+/* Side bar with the stacked title */
+.jp-bar {
+  background: var(--jp-bar);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.jp-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.12em;
+  color: var(--jp-ink);
+  font-weight: 900;
+  line-height: 1;
+  text-transform: uppercase;
+}
+.jp-stack .jp-space {
+  height: 0.45em;
+}
+
+/* Art window */
+.jp-main {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.jp-art {
+  position: relative;
+  flex: none;
+  overflow: hidden;
+}
+.jp .pl-wall {
+  image-rendering: auto;
+}
+
+/* Bottom row: icon box (logo) + title bar */
+.jp-icon {
+  background: var(--jp-icon);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.jp-icon .dmv-logo {
+  object-fit: contain;
+}
+.jp-title {
+  background: var(--jp-bar);
+  color: var(--jp-ink);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 30px;
+  box-sizing: border-box;
+}
+.jp-title-main {
+  font-weight: 900;
+  text-transform: uppercase;
+  line-height: 1.02;
+  letter-spacing: -0.01em;
+}
+/* "—— JOHTO ——": the second line between two rules */
+.jp-ruled {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  justify-content: center;
+}
+.jp-rule {
+  flex: 1;
+  max-width: 150px;
+  min-width: 24px;
+  height: 3px;
+  background: currentColor;
+}
+.jp-ruled-text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+}
+.jp-facts {
+  font-weight: 800;
+  font-size: 20px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  line-height: 1.2;
+}
+.jp .dmv-cp.jp-cp {
+  background: var(--jp-icon);
+  color: #fff;
+  font-size: 15px;
+  padding: 3px 10px;
+  border-radius: 0;
+}
+.jp-title-cp {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+}
+
+/* Top Cut rows: see-through strips over the art (gaps between them show the art too) */
+.jp-rows {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.jp-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 12px;
+  box-sizing: border-box;
+  background: var(--jp-panel);
+  box-shadow: inset 3px 0 0 var(--jp-bar-flat);
+}
+.jp-place {
+  flex: none;
+  width: 66px;
+  height: 66px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--jp-bar);
+  color: var(--jp-ink);
+  font-weight: 900;
+  font-size: 24px;
+  text-transform: uppercase;
+}
+.jp-row.first .jp-place {
+  background: var(--jp-icon);
+  color: #fff;
+}
+.jp.few .jp-place {
+  width: 80px;
+  height: 80px;
+  font-size: 32px;
+}
+.jp-player {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
+  gap: 4px;
+}
+.jp-name {
+  text-shadow: var(--jp-shadow);
+  font-weight: 900;
+  text-transform: uppercase;
+  color: var(--jp-on-black);
+  line-height: 1.05;
+}
+.jp-sub {
+  min-width: 0;
+  max-width: 100%;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+}
+.jp-subtext {
+  text-shadow: var(--jp-shadow);
+  color: var(--jp-sub, var(--jp-muted));
+  font-weight: 700;
+  font-size: 17px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.jp.few .jp-subtext {
+  font-size: 20px;
+}
+/* Four or fewer: place box | name + record on one line, the team below */
+.jp.few .jp-row {
+  display: grid;
+  grid-template-columns: 80px 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 16px;
+  row-gap: 8px;
+  align-content: center;
+}
+.jp.few .jp-place {
+  grid-row: 1 / span 2;
+  align-self: center;
+}
+.jp.few .jp-player {
+  flex-direction: row;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 16px;
+}
+.jp.few .jp-name {
+  flex: none;
+}
+.jp-team {
+  flex: none;
+  display: flex;
+}
+.jp-team .dmv-mon .render {
+  filter: drop-shadow(0 0 10px var(--jp-glow));
+}
+
+/* Champion: event line on the black above, the team standing at the foot of the art */
+.jp-event {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  white-space: nowrap;
+}
+.jp-event-name {
+  flex: none;
+  font-weight: 900;
+  text-transform: uppercase;
+  color: var(--jp-on-black);
+}
+.jp-event-side {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+.jp-event-facts {
+  white-space: nowrap;
+  line-height: 1.25;
+  font-size: 17px;
+  color: var(--jp-muted);
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.jp-ground {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 300px;
+  background: linear-gradient(180deg, rgba(5, 5, 5, 0) 0%, rgba(5, 5, 5, 0.72) 55%, rgba(5, 5, 5, 0.92) 100%);
+}
+.jp-champ-team {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 16px;
+  display: flex;
+  justify-content: center;
+}
+.jp-champ-team .dmv-mon .render {
+  filter: drop-shadow(0 0 14px var(--jp-glow));
+}
+
+/* ---------- Shared plates for the other layouts and tabs ---------- */
+.jp {
+  --jp-tile: #17110b; /* plates on the black (wide layouts) */
+  --jp-panel-strong: rgba(12, 6, 2, 0.74); /* plates over busy art (Bracket) */
+}
+.jp.jp-whirl {
+  --jp-tile: #0b1824;
+  --jp-panel-strong: rgba(4, 26, 44, 0.78);
+}
+.jp-card {
+  position: relative;
+  box-sizing: border-box;
+  background: var(--jp-panel);
+  box-shadow: inset 3px 0 0 var(--jp-bar-flat);
+}
+.jp-who {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.jp-sub.jp-sub-left {
+  justify-content: flex-start;
+}
+.jp-team-grid {
+  display: grid;
+  justify-content: center;
+}
+.jp-tab {
+  justify-self: start;
+  align-self: end;
+  background: var(--jp-bar);
+  color: var(--jp-ink);
+  font-weight: 900;
+  font-size: 16px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 8px 14px;
+  white-space: nowrap;
+}
+
+/* Photos: the frame takes the panel's tint when there's no photo; initials in the bar colour */
+.jp-photo {
+  position: relative;
+  flex: none;
+  overflow: hidden;
+  background: #000;
+}
+.jp .dmv-photo-empty {
+  background: linear-gradient(160deg, var(--jp-tile) 0%, #050505 100%);
+}
+.jp .dmv-photo-empty span {
+  font-style: normal;
+  font-size: 44px;
+  color: var(--jp-on-black);
+  -webkit-text-stroke: 0;
+  opacity: 0.8;
+}
+.jp-photo-place {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+}
+.jp-photo-framed {
+  width: 300px;
+  height: 380px;
+  border: 6px solid var(--jp-bar-flat);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+}
+
+/* Top 8 Photos: two columns of photo briefs */
+.jp-grid8,
+.jp-rank {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 14px;
+  display: grid;
+  gap: 8px;
+}
+.jp-brief {
+  display: flex;
+  gap: 14px;
+  align-items: stretch;
+  overflow: hidden;
+}
+.jp-brief .jp-photo {
+  height: 100%;
+}
+.jp-brief-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+/* Top 4 Photos / Top 8 + Top 4: tall column cards */
+.jp-cols {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 14px;
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+}
+.jp-cols.jp-cols-static {
+  position: static;
+}
+.jp-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: 12px;
+  box-shadow: inset 0 3px 0 var(--jp-bar-flat);
+}
+.jp-col.first {
+  box-shadow: inset 0 3px 0 var(--jp-icon);
+}
+.jp-col .jp-who {
+  padding: 2px 12px 0;
+}
+.jp-mixed {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.jp-mixed > .jp-cols {
+  margin-bottom: 1px;
+}
+
+/* Champion + Photo / Event Results: the framed photo and the team at the foot of the art */
+.jp-champ-photo {
+  position: absolute;
+  left: 28px;
+  bottom: 28px;
+}
+.jp-champ-team.jp-champ-team-grid {
+  left: 372px; /* beside the photo (28 + 312 + 32) */
+  right: auto;
+  bottom: 34px;
+  display: grid;
+  grid-template-columns: repeat(3, 136px);
+}
+.jp-d2-photo .jp-photo-framed {
+  width: 280px;
+  height: 350px;
+}
+.jp-champ-team.jp-d2-team {
+  grid-template-columns: repeat(3, 112px);
+  left: 372px;
+}
+.jp-d2-caption {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  max-width: calc(100% - 28px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Bracket */
+.jp-br-tab {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--jp-bar);
+  color: var(--jp-ink);
+  font-weight: 900;
+  font-size: 15px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.jp-br-tab.first {
+  background: var(--jp-icon);
+  color: #fff;
+}
+.jp-br-line {
+  position: absolute;
+  background: var(--jp-bar-flat);
+  opacity: 0.75;
+}
+.jp-br-line.path {
+  background: var(--jp-icon);
+  opacity: 1;
+  z-index: 1;
+}
+.jp-br-plate {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  padding: 0 10px;
+  z-index: 2;
+}
+.jp-br-plate,
+.jp-br-champ {
+  background: var(--jp-panel-strong);
+}
+.jp-br-plate.lost .jp-name {
+  color: var(--jp-muted);
+}
+.jp-br-plate.lost .jp-br-icons {
+  opacity: 0.5;
+}
+.jp-br-plate.won {
+  box-shadow: inset 3px 0 0 var(--jp-icon);
+}
+.jp-br-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.jp-br-icons {
+  display: flex;
+}
+.jp-br-champ {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 8px;
+  box-shadow: inset 0 3px 0 var(--jp-icon);
+}
+.jp-br-champhead {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+.jp-br-empty {
+  position: absolute;
+  padding: 24px;
+  color: var(--jp-sub);
+  font-weight: 800;
+  font-size: 22px;
+  text-align: center;
+}
+
+/* Wide: the art as a tall poster window, the plates on the black beside it */
+.jp-wide-art {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: hidden;
+}
+.jp-wide-rest {
+  position: absolute;
+  top: 0;
+}
+.jp-wide-rows {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.jp-row.jp-tile,
+.jp-card.jp-wide-col {
+  background: var(--jp-tile);
+}
+.jp-spot {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.jp-spot-plate {
+  width: 100%;
+  height: 100px;
+}
+.jp-wide-cols {
+  height: 100%;
+  display: flex;
+}
+.jp-wide-col {
+  padding-bottom: 16px;
+}
+.jp-wide-col.plain {
+  align-items: stretch;
+  gap: 14px;
+  padding: 22px 0;
+}
+.jp-wide-col.plain .jp-who {
+  align-items: center;
+  text-align: center;
+}
+.jp-wide-col.plain .jp-sub {
+  justify-content: center;
+}
+.jp-wide-team {
+  flex: 1;
+  align-content: center;
+}
+.jp-wide-col.plain > .jp-place {
+  align-self: center;
+}
+.jp-wide-col .jp-who {
+  padding: 4px 14px 0;
+}
+
+/* Usage / Cores */
+.jp-rank-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 16px 0 10px;
+  overflow: hidden;
+}
+.jp-rank-mons {
+  flex: none;
+  display: flex;
+}
+.jp-rank-mons img {
+  object-fit: contain;
+  filter: drop-shadow(0 0 8px var(--jp-glow));
+}
+.jp-rank-mons img + img {
+  margin-left: -22px;
+}
+.jp-rank-pct {
+  font-weight: 900;
+  font-size: 24px;
+  line-height: 1.1;
+  color: var(--jp-on-black);
+  text-shadow: var(--jp-shadow);
+}
+.jp-rank-bar {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 5px;
+  background: var(--jp-bar);
+}
+.jp-rank-card.first .jp-rank-bar {
+  background: var(--jp-icon);
+}
+
+/* Replay */
+.jp-matches {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 14px;
+  display: grid;
+  gap: 8px;
+}
+.jp-match {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 0 16px;
+}
+.jp-match-right {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.jp-match.lost .jp-name {
+  color: var(--jp-muted);
+}
+
+/* Team Battle */
+.jp-tb {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.jp-tb-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 18px;
+}
+.jp-tb-team {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.jp-tb-team.right {
+  flex-direction: row-reverse;
+  text-align: right;
+}
+.jp-tb-team.right .jp-who {
+  align-items: flex-end;
+}
+.jp-tb-team.lost .jp-name {
+  color: var(--jp-muted);
+}
+.jp-tb-score {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  gap: 10px;
+}
+.jp-tb-logo {
+  flex: none;
+  object-fit: contain;
+}
+.jp-tb-logo-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--jp-bar);
+  color: var(--jp-ink);
+  font-weight: 900;
+}
+.jp-tb-set {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+}
+.jp-tb-player {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.jp-tb-player.right {
+  align-items: flex-end;
+}
+.jp-tb-head,
+.jp-tb-set {
+  background: var(--jp-panel-strong);
+}
+.jp-tb-player.lost .jp-name {
+  color: var(--jp-muted);
+}
+.jp-tb-player.lost .jp-br-icons {
+  opacity: 0.5;
+}
+.jp-tb-setscore {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-weight: 900;
+  font-size: 34px;
+  color: var(--jp-muted);
+  text-shadow: var(--jp-shadow);
+  display: flex;
+  gap: 8px;
+}
+.jp-tb-setscore .w {
+  color: var(--jp-on-black);
+}
+.jp-icon-img {
+  object-fit: contain;
+}
+.jp-col > .jp-team-grid {
+  margin-top: auto;
+}
+.jp .jp-br-plate .dmv-cp.jp-cp {
+  font-size: 12px;
+  padding: 2px 6px;
+  flex: none;
+}
+.jp-place.first {
+  background: var(--jp-icon);
+  color: #fff;
+}
+.jp-sub.jp-sub-wrap {
+  flex-wrap: wrap;
+  row-gap: 4px;
+}

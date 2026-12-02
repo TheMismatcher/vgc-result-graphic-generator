@@ -37,6 +37,7 @@ import { MosaicLayouts } from './themes/mosaic'
 import { GhostPixelLayouts } from './themes/ghostpixel'
 import { EditorialNightLayouts, EditorialPaperLayouts } from './themes/editorial'
 import { BattleTower, Ghost, Hoenn, Pokedex, PokedexChampion } from './eras/more'
+import { JohtoPosterTopCut, JohtoPosterChampion, JohtoPosterWhirlTopCut, JohtoPosterWhirlChampion } from './poster'
 import { GhostPixel, GhostPixelDense, GhostPixelGlass, GhostPixelGlassTeam, GhostPixelGlassLine } from './eras/ghostpixel'
 import { Glimwood, KantoGameBoy, Route201, Unova } from './eras'
 import { GlimwoodOfficial, SnowpointFull, SnowpointFullGlass, Route217, Route217Glass, AcuityLakefront, AcuityLakefrontGlass, EcruteakBellchime, EcruteakBellchimeGlass, EcruteakTown, EcruteakTownGlass, TinTowerSummit, TinTowerSummitGlass, ScarletBook, VioletBook, Route201Tiles, Route201TilesGlass, Route119, Route119Bridge, Route119BridgeGlass, Route119Glass, Route120, Route120Glass, SpearPillarArt, SpearPillarHall, SpearPillarHallChampion, SpearPillarHallChampionGlass, SpearPillarCutscene, SpearPillarCutsceneGlass, CustomGlass, CustomLight } from './places'
@@ -223,6 +224,11 @@ export const STANDINGS_TEMPLATES: StandingsTemplate[] = [
     ['Ecruteak Town Glass', { map: 'ecruteak', panels: 'glass' }, [[EcruteakTownGlass, 'topcut'], ...PLACE_LAYOUTS['Ecruteak Town Glass']]],
     ['Tin Tower Summit', { map: 'tintower', panels: 'solid' }, [[TinTowerSummit, 'topcut'], ...PLACE_LAYOUTS['Tin Tower Summit']]],
     ['Tin Tower Summit Glass', { map: 'tintower', panels: 'glass' }, [[TinTowerSummitGlass, 'topcut'], ...PLACE_LAYOUTS['Tin Tower Summit Glass']]],
+  ]),
+  // Johto Poster (Sean Manges's posters, used with his permission): Tin Tower (first, the default) or Whirl Islands.
+  ...versions('Johto Poster', [
+    ['Johto Poster', { version: 'tintower' }, [[JohtoPosterTopCut, 'topcut'], [JohtoPosterChampion, 'champion']]],
+    ['Johto Poster Whirl Islands', { version: 'whirl' }, [[JohtoPosterWhirlTopCut, 'topcut'], [JohtoPosterWhirlChampion, 'champion']]],
   ]),
   // Route 119: the bridge (first, the default), the waterfall or Route 120, Solid or Glass panels.
   ...versions('Route 119', [

@@ -466,6 +466,8 @@ const OPTION_LABELS: Record<string, UiKey> = {
   bellchime: 'ui.preview.option.bellchime',
   ecruteak: 'ui.preview.option.ecruteak',
   tintower: 'ui.preview.option.tintower',
+  // Johto Poster (Version switch; Tin Tower above)
+  whirl: 'ui.preview.option.whirlIslands',
   scarlet: 'ui.preview.option.scarlet',
   violet: 'ui.preview.option.violet',
   // Tera Raid Den (Version switch)
