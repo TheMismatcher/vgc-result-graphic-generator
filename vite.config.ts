@@ -33,4 +33,6 @@ export default defineConfig({
   // Relative asset paths, so the built site works on any host or sub-folder.
   base: './',
   plugins: [react(), tailwindcss(), proxyRoute()],
+  // Two pages: the generator, and embed.html (one graphic drawn from data in its URL, shown on other mismatched.gg pages).
+  build: { rollupOptions: { input: { main: 'index.html', embed: 'embed.html' } } },
 })

@@ -87,7 +87,7 @@ export function Preview<T extends Template>({
   const [busy, setBusy] = useState(false)
   const [copied, setCopied] = useState(false)
   const [saved, setSaved] = useState<{ file: File; url: string } | null>(null) // phone: rendered image waiting to be saved
-  const { showMegas, setShowMegas, showCP, setShowCP, cpEvent, setCpEvent, setLook, shuffleTiles, mosaicSolid, setMosaicSolid } = useDisplay()
+  const { showMegas, setShowMegas, showTera, setShowTera, teraFormat, showCP, setShowCP, cpEvent, setCpEvent, setLook, shuffleTiles, mosaicSolid, setMosaicSolid } = useDisplay()
   const dialog = useDialog()
   // Custom Glass: the photo is dragged on the preview; the live position stays local until the drag ends.
   const backdropCtx = useBackdrop()
@@ -248,6 +248,13 @@ export function Preview<T extends Template>({
           <input type="checkbox" className="h-4 w-4 accent-[#b3121b]" checked={showMegas} onChange={(e) => setShowMegas(e.target.checked)} />
           {t('ui.preview.showMegas')}
         </label>
+        {/* Formats with Terastal (and Custom Format): the Tera icon on each Pokémon can be turned off. */}
+        {teraFormat && (
+          <label className="flex cursor-pointer items-center gap-2 text-sm text-slate-700">
+            <input type="checkbox" className="h-4 w-4 accent-[#b3121b]" checked={showTera} onChange={(e) => setShowTera(e.target.checked)} />
+            {t('ui.preview.showTera')}
+          </label>
+        )}
         {allowCP && (
           <label className="flex cursor-pointer items-center gap-2 text-sm text-slate-700">
             <input type="checkbox" className="h-4 w-4 accent-[#b3121b]" checked={showCP} onChange={(e) => setShowCP(e.target.checked)} />

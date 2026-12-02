@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { AppState, Player, TeamBattle, TeamSet, TeamSide } from '../types'
+import type { AppState, Player, TeamBattle, TeamGrammar, TeamSet, TeamSide } from '../types'
 import { TEAM_BATTLE_TEMPLATES } from '../templates/registry'
 import { eventInfo } from '../lib/event'
 import { newTeamSet } from '../lib/state'
@@ -14,6 +14,7 @@ import { Button, Card, Field, Input, Select, Textarea } from '../components/ui'
 import { useDialog } from '../components/Dialog'
 import { rich } from '../components/rich'
 import { t } from '../i18n'
+import { pluralTeam } from '../templates/shared/format'
 
 type SetFn = (fn: (s: AppState) => AppState) => void
 
@@ -134,6 +135,24 @@ export function TeamBattlePage({ state, setState }: { state: AppState; setState:
   )
 }
 
+/** "… wins" or "… win" on the Win / Loss graphics: automatic from the name, or set by hand for the names the rule
+ *  gets wrong. Each option shows the team's own name, so the choice is clear. */
+function GrammarField({ team, onChange }: { team: TeamSide; onChange: (patch: Partial<TeamSide>) => void }) {
+  const name = team.name.trim() || t('ui.teamBattle.teamName')
+  const singular = t('ui.teamBattle.grammarSingular', { team: name })
+  const plural = t('ui.teamBattle.grammarPlural', { team: name })
+  return (
+    <label className="block space-y-1">
+      <span className="text-xs font-semibold text-slate-600">{t('ui.teamBattle.grammar')}</span>
+      <Select value={team.grammar ?? 'auto'} onChange={(e) => onChange({ grammar: e.target.value as TeamGrammar })}>
+        <option value="auto">{t('ui.teamBattle.grammarAuto', { wording: pluralTeam(name) ? plural : singular })}</option>
+        <option value="singular">{singular}</option>
+        <option value="plural">{plural}</option>
+      </Select>
+    </label>
+  )
+}
+
 function TeamCard({ label, team, onChange }: { label: string; team: TeamSide; onChange: (patch: Partial<TeamSide>) => void }) {
   const dialog = useDialog()
   return (
@@ -167,6 +186,7 @@ function TeamCard({ label, team, onChange }: { label: string; team: TeamSide; on
       </div>
       <Input placeholder={t('ui.teamBattle.teamName')} value={team.name} onChange={(e) => onChange({ name: e.target.value })} />
       <Input placeholder={t('ui.teamBattle.recordPlaceholder')} value={team.record} onChange={(e) => onChange({ record: e.target.value })} />
+      <GrammarField team={team} onChange={onChange} />
     </Card>
   )
 }

@@ -6,6 +6,7 @@ import type { SideTheme } from '../themes/side'
 import './team-battle.css'
 import './results.css'
 import { gt } from '../../i18n'
+import { pluralTeam, teamResult } from '../shared/format'
 
 const W = 1080
 const H = 1350
@@ -54,11 +55,11 @@ export const makeTeamBattle = (variant: Variant, loud = false, theme?: SideTheme
     const wallMons = data.sets.flatMap((st) => (variant === 'neutral' ? st.players : [st.players[0]]).flatMap((p) => p.team.map((m) => (m.pokemon ? displayPokemon(m, showMegas) : ''))))
     const banner =
       variant === 'win'
-        ? gt('gfx.teamBattle.winScore', { team: us, score1: data.score[0], score2: data.score[1] })
+        ? teamResult('win', us, data.score, a.grammar)
         : variant === 'loss'
-          ? gt('gfx.teamBattle.fallScore', { team: us, score1: data.score[0], score2: data.score[1] })
+          ? teamResult('fall', us, data.score, a.grammar)
           : winnerName
-            ? gt('gfx.teamBattle.wins', { name: winnerName })
+            ? (data.winner !== null && data.teams[data.winner].grammar && data.teams[data.winner].grammar !== 'auto' ? data.teams[data.winner].grammar === 'plural' : pluralTeam(winnerName)) ? gt('gfx.teamBattle.winLine', { team: winnerName }) : gt('gfx.teamBattle.wins', { name: winnerName }) // "Carolinas win" / "Wisconsin wins"
             : data.week || gt('gfx.teamBattle.title')
 
     return (

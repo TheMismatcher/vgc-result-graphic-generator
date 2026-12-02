@@ -98,17 +98,25 @@
   .card.red { --tag: var(--tag-red); --tag-ink: #fff; background: color-mix(in srgb, var(--red) 10%, var(--card)); }
 
   /* Card head: a tinted place box on the left (Mosaic's 1st / 2nd), title beside it. */
-  .head { display: flex; align-items: stretch; }
+  /* The head wraps: a card's own logo drops under the title whenever the title wouldn't have room beside it (about
+     its longest word, measured by the browser via min-content, so "Calendar" or "Invitational" never runs under the
+     logo at any width or text size), not only below one fixed width. */
+  .head { display: flex; flex-wrap: wrap; align-items: stretch; }
   .tag { flex: none; width: 78px; display: flex; align-items: center; justify-content: center; background: var(--tag); color: var(--tag-ink); font-size: 34px; font-weight: 900; }
-  .head-text { flex: 1; min-width: 0; padding: 18px 18px 14px; }
-  h2 { margin: 0; font-size: 26px; font-weight: 900; text-transform: uppercase; line-height: 1.02; letter-spacing: -.01em; }
+  .head-text { flex: 1 1 auto; width: min-content; min-width: 0; padding: 18px 18px 14px; }
+  h2 { margin: 0; font-size: 26px; font-weight: 900; text-transform: uppercase; line-height: 1.02; letter-spacing: -.01em;; overflow-wrap: break-word; hyphens: auto; }
+  /* Very small phones: a word like "Invitational" is wider than the card at full size. */
+  @media (max-width: 380px) { h2 { font-size: 22px; } }
   /* An event's own logo on its card, on a white tile like the wall's. */
-  .head-logo { flex: none; align-self: center; width: 124px; height: 124px; margin: 12px 14px 4px 0; padding: 4px; border-radius: 16px; background: #fff; box-shadow: 0 4px 0 rgba(20, 24, 40, .14); }
+  .head-logo { flex: none; align-self: center; width: 124px; height: 124px; margin: 12px 14px 4px auto; padding: 4px; border-radius: 16px; background: #fff; box-shadow: 0 4px 0 rgba(20, 24, 40, .14); }
   .head-logo img { display: block; width: 100%; height: 100%; object-fit: contain; }
-  /* Narrow screens: no room beside the title, so the logo gets its own row under it. */
+  /* Two columns on a smallish screen: the cards are narrow, so a smaller logo keeps it beside the title. */
+  @media (min-width: 861px) and (max-width: 1120px) {
+    .head-logo { width: 92px; height: 92px; margin-right: 12px; }
+  }
+  /* Phones: the logo always gets its own row under the title, bigger and centred. */
   @media (max-width: 520px) {
-    .head:has(.head-logo) { flex-wrap: wrap; }
-    .head:has(.head-logo) .head-text { flex-basis: calc(100% - 78px); }
+    .head-text { flex-basis: calc(100% - 78px); }
     .head-logo { width: 150px; height: 150px; margin: 14px auto 2px; }
   }
   .kicker { margin-top: 6px; font-size: 13px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: color-mix(in srgb, var(--red) 85%, #000); }
@@ -263,6 +271,25 @@
     </a>
 
    
+    <!-- USPA: the DMV's team in the United States Pokémon Association (team page /uspa/). -->
+    <a class="card yellow wide" id="uspaCard" href="/uspa/">
+      <div class="head">
+        <div class="tag">4</div>
+        <!-- i18n-ignore: league name -->
+        <div class="head-text"><h2 data-i18n-ignore>USPA</h2><div class="kicker" data-i18n="ui.home.uspa.kicker">DMV Falinks team</div></div>
+      </div>
+      <div class="split">
+        <div class="body">
+          <p data-i18n="ui.home.uspa.description">USPA is a prestigious community run tournament where every state (or collection of states) has a team, and the teams all play each other in a tournament to see which region is the best! Our team covers DC, Maryland, and Virginia!</p>
+          <div class="chips">
+            <span data-i18n="ui.home.uspa.chipRoster">Roster</span><span data-i18n="ui.app.tab.standings">Standings</span><span data-i18n="ui.home.uspa.chipMatches">Match graphics</span><span data-i18n="ui.home.uspa.chipReplays">Replays</span><span data-i18n="ui.home.uspa.chipTryouts">Tryouts</span>
+          </div>
+          <div class="fill"></div>
+          <span class="go" data-i18n="ui.home.uspa.go">Team page</span>
+        </div>
+        <div class="shot"><img src="uspa-preview.jpg" width="600" height="750" loading="lazy" data-i18n-alt="ui.home.uspa.previewAlt" alt="Example graphic: the DMV's 7–0 win over Wisconsin in USPA Season 5, Week 9" /></div>
+      </div>
+    </a>
   </main>
 
   <section class="kofi">
@@ -288,7 +315,7 @@
 </a>
 
 <!-- The page's strings from the generator's catalog (src/i18n/en.json). Written by `npm run i18n:home`. -->
-<script type="application/json" id="i18n-en">{"ui.app.tab.day2":"Event Results","ui.app.tab.replay":"Replay","ui.app.tab.standings":"Standings","ui.app.tab.teamBattle":"Team Battle","ui.app.tab.usage":"Usage","ui.home.calendar.description":"View all upcoming locals from your state or a group of states, and sync them to your own calendar and/or add them to your Discord.","ui.home.calendar.go":"Add and Configure","ui.home.calendar.kicker":"Local VGC Events","ui.home.calendar.live":"Live","ui.home.calendar.title":"Calendar","ui.home.follow":"Follow @TheMismatcher on X","ui.home.footer.credits":"Credits, contact & privacy","ui.home.footer.legal":"Pokémon and all related names © Nintendo / Creatures Inc. / GAME FREAK inc. / The Pokémon Company. Mismatched.gg is a non-commercial fan site, not affiliated with or endorsed by them.","ui.home.graphics.description":"The Ultimate VGC Graphics Generator. Many different templates from top cut to brackets, and you can auto fill standings and player teams from all kinds of things, including pictures of a monitor with standings, a picture of a teamsheet, or even a screenshot of the team in Champions!","ui.home.graphics.go":"Make graphics","ui.home.graphics.kicker":"Tournament graphics","ui.home.graphics.previewAlt":"Example graphic: a Top Cut in the Comic Book style, made with the sample tournament","ui.home.graphics.title":"Graphics Generator","ui.home.invitational.cut":"Top {cut} earn invites","ui.home.invitational.description":"Points standings for the DMV Invitational, a major tournament at the end of the year for DMV players you qualify for based solely off your performance in DMV locals.","ui.home.invitational.go":"Full standings","ui.home.invitational.kicker":"Qualification standings","ui.home.invitational.live":"Live · {count, plural, one {# player} other {# players}} with points","ui.home.invitational.loading":"Loading the standings…","ui.home.invitational.points":"PTS","ui.home.invitational.unavailable":"Live standings on the full page","ui.home.kofi.go":"Support on Ko-fi","ui.home.kofi.text":"All tools here were made for free for the community, and we are paying all hosting costs ourselves! Tips or monthly support help us keep these tools live, update them, and add more tools in the future!","ui.home.kofi.title":"Support Mismatched.gg","ui.home.metaDescription":"VGC tools from Mismatched.gg! The Ultimate Tournament Graphic Maker, a great Local Calendar Bot, and more.","ui.home.tagline":"VGC tools for players and organizers"}</script>
+<script type="application/json" id="i18n-en">{"ui.app.tab.day2":"Event Results","ui.app.tab.replay":"Replay","ui.app.tab.standings":"Standings","ui.app.tab.teamBattle":"Team Battle","ui.app.tab.usage":"Usage","ui.home.calendar.description":"View all upcoming locals from your state or a group of states, and sync them to your own calendar and/or add them to your Discord.","ui.home.calendar.go":"Add and Configure","ui.home.calendar.kicker":"Local VGC Events","ui.home.calendar.live":"Live","ui.home.calendar.title":"Calendar","ui.home.follow":"Follow @TheMismatcher on X","ui.home.footer.credits":"Credits, contact & privacy","ui.home.footer.legal":"Pokémon and all related names © Nintendo / Creatures Inc. / GAME FREAK inc. / The Pokémon Company. Mismatched.gg is a non-commercial fan site, not affiliated with or endorsed by them.","ui.home.graphics.description":"The Ultimate VGC Graphics Generator. Many different templates from top cut to brackets, and you can auto fill standings and player teams from all kinds of things, including pictures of a monitor with standings, a picture of a teamsheet, or even a screenshot of the team in Champions!","ui.home.graphics.go":"Make graphics","ui.home.graphics.kicker":"Tournament graphics","ui.home.graphics.previewAlt":"Example graphic: a Top Cut in the Comic Book style, made with the sample tournament","ui.home.graphics.title":"Graphics Generator","ui.home.invitational.cut":"Top {cut} earn invites","ui.home.invitational.description":"Points standings for the DMV Invitational, a major tournament at the end of the year for DMV players you qualify for based solely off your performance in DMV locals.","ui.home.invitational.go":"Full standings","ui.home.invitational.kicker":"Qualification standings","ui.home.invitational.live":"Live · {count, plural, one {# player} other {# players}} with points","ui.home.invitational.loading":"Loading the standings…","ui.home.invitational.points":"PTS","ui.home.invitational.unavailable":"Live standings on the full page","ui.home.kofi.go":"Support on Ko-fi","ui.home.kofi.text":"All tools here were made for free for the community, and we are paying all hosting costs ourselves! Tips or monthly support help us keep these tools live, update them, and add more tools in the future!","ui.home.kofi.title":"Support Mismatched.gg","ui.home.metaDescription":"VGC tools from Mismatched.gg! The Ultimate Tournament Graphic Maker, a great Local Calendar Bot, and more.","ui.home.tagline":"VGC tools for players and organizers","ui.home.uspa.chipMatches":"Match graphics","ui.home.uspa.chipReplays":"Replays","ui.home.uspa.chipRoster":"Roster","ui.home.uspa.chipTryouts":"Tryouts","ui.home.uspa.description":"USPA is a prestigious community run tournament where every state (or collection of states) has a team, and the teams all play each other in a tournament to see which region is the best! Our team covers DC, Maryland, and Virginia!","ui.home.uspa.go":"Team page","ui.home.uspa.kicker":"DMV Falinks team","ui.home.uspa.previewAlt":"Example graphic: the DMV's 7–0 win over Wisconsin in USPA Season 5, Week 9"}</script>
 <script src="/site.js"></script>
 <script>
 

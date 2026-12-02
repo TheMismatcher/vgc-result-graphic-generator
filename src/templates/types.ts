@@ -5,7 +5,7 @@
 // creating a folder and registering it in ./registry.ts. See TEMPLATES.md.
 
 import type { JSX } from 'react'
-import type { Format, Player, Tournament } from '../types'
+import type { Format, Player, Tournament, TeamGrammar } from '../types'
 
 export interface EventInfo {
   tournament: Tournament
@@ -74,7 +74,7 @@ export interface Day2Data {
 export interface TeamBattleData {
   league: string
   week: string
-  teams: [{ name: string; logo: string; record: string }, { name: string; logo: string; record: string }]
+  teams: [{ name: string; logo: string; record: string; grammar?: TeamGrammar }, { name: string; logo: string; record: string; grammar?: TeamGrammar }]
   sets: { players: [Player, Player]; score: [number, number]; winner: 0 | 1 | null }[]
   score: [number, number] // sets won by each team
   winner: 0 | 1 | null

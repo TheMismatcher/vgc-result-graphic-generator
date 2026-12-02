@@ -148,6 +148,13 @@
 .tb-banner .dmv-title {
   padding: 6px;
 }
+/* Classic and Comic Book: the yellow bar is as long as its text (a short "DMV Falinks win 7–0" gets a short bar),
+   up to the old full length. The themed styles keep their own banners. */
+.tb:not(.themed) .tb-banner {
+  right: auto;
+  max-width: 990px;
+  padding-right: 64px;
+}
 
 /* ---- From your team's side: Win / Loss versions ---- */
 

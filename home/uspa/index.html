@@ -1,0 +1,570 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>USPA · DMV · Mismatched</title>
+<link rel="icon" type="image/svg+xml" href="/brand/mismatched-icon.svg" />
+<!--
+  mismatched.gg/uspa: the DMV's USPA team page (Comic Book look). PATHS are absolute (/fonts, /brand, /uspa/...):
+  DigitalOcean serves it at /uspa without a trailing slash, like the Credits page. Text is still written here, not
+  in the catalog yet (to do: ui.uspa.* keys + review-sheet rows, then add this page to scripts/i18n/home.mjs PAGES).
+  Design language: the generator's Comic Book Top 8 (src/templates/top8-photos + shared/LoudBackground + brand.css):
+  red/blue panels split by a jagged black bolt, sunburst behind the logo, halftone dots, speed lines; 7px-ink-bordered
+  cards with a halftone "photo" panel of big outlined italic initials, a white corner place tag, and a red/blue/yellow
+  info panel with heavy italic uppercase names. Sizes are the graphic's, roughly halved for a web page.
+  Graphics: each week shows its Comic Book Team Battle graphic in place (the generator's embed.html?inline in a
+  frame); a set's ★ opens that set's Comic Book Replay graphic under it.
+-->
+<style>
+  @font-face { font-family: 'Montserrat'; font-weight: 700; src: url(/fonts/montserrat-latin-700-normal.woff2) format('woff2'); }
+  @font-face { font-family: 'Montserrat'; font-weight: 800; src: url(/fonts/montserrat-latin-800-normal.woff2) format('woff2'); }
+  @font-face { font-family: 'Montserrat'; font-weight: 900; src: url(/fonts/montserrat-latin-900-normal.woff2) format('woff2'); }
+  @font-face { font-family: 'Montserrat'; font-weight: 800; font-style: italic; src: url(/fonts/montserrat-latin-800-italic.woff2) format('woff2'); }
+  @font-face { font-family: 'Montserrat'; font-weight: 900; font-style: italic; src: url(/fonts/montserrat-latin-900-italic.woff2) format('woff2'); }
+
+  /* The DMV brand colours, as the graphics use them (brand.css). */
+  :root {
+    --red: #b3121b; --red-dark: #7f0b12; --red-light: #e0242e;
+    --blue: #6b9cf6; --blue-dark: #1f4fa3; --blue-light: #8fb6ff;
+    --yellow: #ffd34e; --yellow-light: #fff2b0; --yellow-deep: #f2a900;
+    --ink: #111;
+    --line: 4px solid var(--ink);
+    --line-thick: 5px solid var(--ink);
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--blue-dark); }
+  body { margin: 0; min-height: 100vh; overflow-x: hidden; font-family: 'Montserrat', system-ui, sans-serif; font-weight: 700; color: #fff; position: relative;
+    background: linear-gradient(170deg, var(--blue-light) 0, var(--blue) 700px, var(--blue-dark) 100%); }
+  a { color: inherit; }
+  button { font: inherit; }
+
+  /* ---------- Comic Book background (LoudBackground) ---------- */
+  .bg { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+  .bg > div { position: absolute; left: 0; right: 0; }
+  /* Big halftone dots and speed lines over the blue, the whole page down. */
+  .bg .dots { top: 0; bottom: 0; background-image: radial-gradient(circle, rgba(0, 0, 0, .22) 3px, transparent 3.5px); background-size: 14px 14px;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 380px, #000 900px); mask-image: linear-gradient(to bottom, transparent 380px, #000 900px); }
+  .bg .speed { top: 0; bottom: 0; background: repeating-linear-gradient(118deg, transparent 0 34px, rgba(255, 255, 255, .12) 34px 38px);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 30%, #000 100%); mask-image: linear-gradient(to bottom, transparent 30%, #000 100%); }
+  /* The red panel above the split, its fine white dots, the sunburst, and the black lightning bolt along the split. */
+  .bg .top, .bg .bolt { top: 0; height: var(--split-h, 430px); }
+  .bg .top { background-image: radial-gradient(circle, rgba(255, 255, 255, .22) 2px, transparent 2.5px), radial-gradient(circle at 85% 100%, var(--red-light) 0%, var(--red) 45%, var(--red-dark) 100%);
+    background-size: 10px 10px, auto; clip-path: polygon(0 0, 100% 0, 100% 80%, 0 100%); }
+  /* Sunburst centred on the logo (--burst-x / --burst-y, measured by script), running on past the split into
+     the blue and fading out further down. */
+  .bg .burst { top: 0; height: 1500px;
+    background: repeating-conic-gradient(from 0deg at var(--burst-x, 50%) var(--burst-y, 150px), rgba(255, 211, 78, .5) 0deg 5deg, transparent 5deg 12deg);
+    -webkit-mask-image: radial-gradient(circle at var(--burst-x, 50%) var(--burst-y, 150px), #000 0, #000 160px, transparent 1100px);
+    mask-image: radial-gradient(circle at var(--burst-x, 50%) var(--burst-y, 150px), #000 0, #000 160px, transparent 1100px); }
+  .bg .bolt { background: var(--ink); }
+
+  .page { position: relative; z-index: 1; }
+
+  /* ---------- Top bar ---------- */
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; max-width: 1080px; margin: 0 auto; padding: 14px 16px 0; }
+  .site { display: inline-flex; align-items: center; padding: 6px 12px; border: var(--line); border-radius: 12px; background: #fff; box-shadow: 4px 4px 0 var(--ink); }
+  .site img { display: block; height: 24px; width: auto; }
+  .home { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border: var(--line); border-radius: 999px; background: var(--yellow); color: var(--ink); text-decoration: none;
+    font-weight: 900; font-style: italic; font-size: 14px; text-transform: uppercase; box-shadow: 4px 4px 0 var(--ink); }
+  .home::before { content: '←'; font-style: normal; }
+
+  /* ---------- Header: logo, yellow tag, outlined title, facts (p8-header) ---------- */
+  .hero { display: flex; align-items: center; gap: 24px; max-width: 1080px; margin: 0 auto; padding: 26px 20px 0; min-height: 270px; }
+  .logo { flex: none; width: 150px; height: 150px; border-radius: 50%; border: 6px solid var(--ink); background: #fff; object-fit: cover; box-shadow: 0 6px 0 rgba(0, 0, 0, .35); }
+  .heading { min-width: 0; }
+  .tag { display: inline-block; margin: 0 0 8px 4px; padding: 3px 16px; background: var(--yellow); border: var(--line); color: var(--ink);
+    font-size: 18px; font-weight: 900; font-style: italic; text-transform: uppercase; transform: skewX(-12deg); }
+  h1, .title { margin: 0; font-weight: 900; font-style: italic; text-transform: uppercase; line-height: .95; color: #fff;
+    -webkit-text-stroke: .14em var(--ink); paint-order: stroke fill; text-shadow: .06em .08em 0 var(--ink); }
+  h1 { font-size: clamp(40px, 8vw, 76px); padding: 2px 0 6px 4px; }
+  /* Community buttons: chunky comic buttons (ink border, hard shadow) in Discord blue / X black. */
+  .social { display: flex; flex-wrap: wrap; gap: 10px 12px; max-width: 1080px; margin: 14px auto 0; padding: 0 20px; }
+  .sbtn { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border: var(--line); border-radius: 12px; color: #fff; text-decoration: none;
+    font-size: 14px; font-weight: 900; font-style: italic; text-transform: uppercase; letter-spacing: .01em; box-shadow: 4px 4px 0 var(--ink); transition: transform .15s ease; }
+  .sbtn svg { flex: none; width: 18px; height: 18px; fill: currentColor; }
+  .sbtn.discord { background: #5865f2; }
+  .sbtn.x { background: #111; }
+  .sbtn:hover { transform: translate(-1px, -2px); }
+  .sbtn:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--ink); }
+  .facts { margin-top: 10px; font-size: 15px; font-weight: 700; text-shadow: 0 2px 0 rgba(0, 0, 0, .35); }
+
+  main { max-width: 1080px; margin: 0 auto; padding: 30px 16px 0; display: flex; flex-direction: column; gap: 34px; }
+
+  /* ---------- Section headings: yellow skewed tag + outlined title ---------- */
+  .sec-head { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 4px 14px; margin-bottom: 14px; }
+  .sec-head .title { font-size: clamp(28px, 5vw, 40px); padding: 0 0 4px 4px; }
+  .sec-head .tag { margin-bottom: 6px; }
+  .sec-head .tools { margin-left: auto; }
+
+  /* ---------- Cards (p8-card) ---------- */
+  .card { display: flex; overflow: hidden; border: var(--line-thick); border-radius: 14px; background: #fff; color: var(--ink); box-shadow: 0 6px 0 rgba(0, 0, 0, .3); }
+  .card.first { background: var(--yellow); }
+  .card.blue { background: var(--blue-dark); color: #fff; }
+  .card.red { background: var(--red-dark); color: #fff; }
+  .card .photo { position: relative; flex: none; width: 110px; border-right: var(--line-thick); display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle, rgba(255, 255, 255, .18) 2px, transparent 2.5px) 0 0 / 10px 10px, linear-gradient(160deg, var(--blue) 0%, var(--blue-dark) 100%); }
+  .card .photo b { font-size: 52px; font-weight: 900; font-style: italic; color: rgba(255, 255, 255, .9); -webkit-text-stroke: 6px var(--ink); paint-order: stroke fill; letter-spacing: -.02em; margin-top: 16px; }
+  .card .place { position: absolute; top: 0; left: 0; padding: 1px 9px 2px 7px; background: #fff; color: var(--ink); border-right: var(--line); border-bottom: var(--line); border-bottom-right-radius: 10px;
+    font-size: 15px; font-weight: 900; font-style: italic; text-transform: uppercase; white-space: nowrap; }
+  .card.first .place { background: var(--yellow); }
+  .card .info { flex: 1; min-width: 0; padding: 10px 12px 12px; }
+  .name { font-size: 22px; font-weight: 900; font-style: italic; text-transform: uppercase; line-height: 1.1; overflow-wrap: anywhere; }
+  .sub { margin-top: 3px; font-size: 13.5px; font-weight: 700; color: #444; overflow-wrap: anywhere; }
+  .card.blue .sub, .card.red .sub { color: rgba(255, 255, 255, .85); }
+
+  /* Season summary */
+  .summary .photo { width: 170px; }
+  .summary .photo b { font-size: 72px; }
+  .summary .info { padding: 14px 16px 16px; }
+  .summary .name { font-size: 30px; }
+  .stats { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+  .stat { padding: 6px 12px 7px; border: var(--line); border-radius: 10px; background: #fff; color: var(--ink); }
+  .stat b { display: block; font-size: 24px; font-weight: 900; font-style: italic; line-height: 1; }
+  .stat span { display: block; margin-top: 3px; font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: .04em; }
+  .pills { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
+  .pills .lbl { font-size: 12px; font-weight: 900; font-style: italic; text-transform: uppercase; }
+  .pill { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 13px; border: var(--line); border-radius: 999px; background: #fff; color: var(--ink); font-weight: 800; font-size: 14px; white-space: nowrap; text-decoration: none; }
+  .pill.discord { background: #5865f2; color: #fff; }
+  .pill svg { width: 15px; height: 15px; fill: currentColor; }
+  .pill i { font-style: normal; font-weight: 700; opacity: .85; }
+
+  /* Two columns: standings + roster */
+  .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 34px; align-items: start; }
+  @media (max-width: 900px) { .cols { grid-template-columns: minmax(0, 1fr); } }
+
+  /* Standings rows: small cards, DMV in yellow (the 1st-place card's colour), the rest red / blue. */
+  .table { display: flex; flex-direction: column; gap: 8px; }
+  .trow { display: grid; grid-template-columns: 46px minmax(0, 1fr) 48px 64px 70px; align-items: center; border: var(--line); border-radius: 10px; overflow: hidden; background: var(--blue-dark); color: #fff; }
+  .trow.red { background: var(--red-dark); }
+  .trow.us { background: var(--yellow); color: var(--ink); }
+  .trow.head { background: none; border: 0; color: #fff; font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: .05em; text-shadow: 0 2px 0 rgba(0, 0, 0, .4); }
+  .trow > span { padding: 8px 8px; text-align: right; font-variant-numeric: tabular-nums; }
+  .trow .rec { white-space: nowrap; }
+  .table.ties .trow { grid-template-columns: 46px minmax(0, 1fr) 48px 84px 70px; }
+  .trow .pl { align-self: stretch; display: flex; align-items: center; justify-content: center; background: #fff; color: var(--ink); border-right: var(--line); font-weight: 900; font-style: italic; font-size: 17px; }
+  .trow.us .pl { background: var(--yellow-light); }
+  .trow.cut .pl { box-shadow: inset 0 -5px 0 var(--yellow-deep); }
+  /* Two-state teams (Washington/Oregon) break after the slash, not mid-word. */
+  .trow .tm { text-align: left; font-weight: 900; font-style: italic; text-transform: uppercase; font-size: 15px; overflow-wrap: break-word; }
+  .trow.head .pl { background: none; border: 0; color: #fff; font-size: 11px; font-style: normal; }
+  .note { margin: 8px 2px 0; font-size: 12px; text-shadow: 0 2px 0 rgba(0, 0, 0, .4); }
+
+  /* Roster: mini Top 8 cards. */
+  .roster { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .roster .card .photo { width: 64px; }
+  .roster .card .photo b { font-size: 28px; -webkit-text-stroke: 4px var(--ink); margin-top: 0; }
+  .roster .name { font-size: 16px; }
+  .roster .sub { font-size: 12px; }
+  .mgr { display: inline-block; margin-top: 5px; padding: 1px 8px; border: 3px solid var(--ink); background: var(--yellow); color: var(--ink); font-size: 10.5px; font-weight: 900; font-style: italic; text-transform: uppercase; transform: skewX(-12deg); }
+  @media (max-width: 520px) { .roster { grid-template-columns: minmax(0, 1fr); } }
+
+  /* Matches: one block per week in a grid. The week card (photo panel = the week, info panel = opponent and
+     score), the Comic Book match graphic drawn right under it, then the sets and replays (open on demand). */
+  .matches { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 26px 20px; align-items: start; }
+  .match .card { position: relative; z-index: 1; }
+  .match .photo { width: 78px; }
+  .match .photo b { font-size: 32px; margin-top: 18px; -webkit-text-stroke: 5px var(--ink); }
+  .match .info { display: flex; align-items: center; gap: 6px 10px; flex-wrap: wrap; padding: 8px 10px 10px; }
+  .match .who { flex: 1 1 120px; min-width: 0; }
+  .match .name { font-size: 19px; }
+  .match .vs { font-size: 11px; font-weight: 900; font-style: italic; opacity: .8; }
+  .score { font-size: 30px; font-weight: 900; font-style: italic; font-variant-numeric: tabular-nums; -webkit-text-stroke: 5px var(--ink); paint-order: stroke fill; color: #fff; text-shadow: 3px 4px 0 var(--ink); }
+  .res { display: inline-block; padding: 2px 9px; border: var(--line); background: var(--yellow); color: var(--ink); font-size: 13px; font-weight: 900; font-style: italic; text-transform: uppercase; transform: skewX(-12deg); }
+  .res.l { background: #fff; }
+  .match.bye .card { background: #fff; opacity: .92; }
+  /* The graphic: same 4:5 shape as the Team Battle graphic, tucked under the card's bottom edge. */
+  /* Height = the graphic (4:5) + the 44px Download / Copy strip under it. */
+  .gfx::before { content: ''; display: block; padding-top: calc(125% + 44px); }
+  .gfx { position: relative; margin: -6px 6px 0; border: var(--line-thick); border-top: 0; border-radius: 0 0 14px 14px; overflow: hidden;
+    background: radial-gradient(circle, rgba(255, 255, 255, .18) 2px, transparent 2.5px) 0 0 / 10px 10px, linear-gradient(160deg, var(--blue) 0%, var(--blue-dark) 100%); }
+  .gfx iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .sets-toggle { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: calc(100% - 12px); margin: 10px 6px 0; padding: 7px 12px; border: var(--line); border-radius: 10px;
+    background: #fff; color: var(--ink); font-weight: 900; font-style: italic; font-size: 13px; text-transform: uppercase; cursor: pointer; }
+  .chev { flex: none; width: 24px; height: 24px; border: 3px solid var(--ink); border-radius: 50%; background: var(--yellow); color: var(--ink); display: flex; align-items: center; justify-content: center; font-size: 10px; font-style: normal; transition: transform .15s; }
+  .match.open .sets-toggle .chev, .season.open > .card .chev { transform: rotate(180deg); }
+  .sets { display: none; margin: 8px 6px 0; flex-direction: column; gap: 6px; }
+  .match.open .sets { display: flex; }
+  /* A set: two-line box score (our player and wins over theirs), replays and the set's graphic button on the right. */
+  .set { display: grid; grid-template-columns: minmax(0, 1fr) 22px auto; grid-template-areas: "a w1 g" "b w2 g"; gap: 3px 8px; align-items: center; padding: 6px 8px; border: 3px solid var(--ink); border-radius: 10px; background: #fff; color: var(--ink); }
+  .set .p { font-weight: 900; font-style: italic; text-transform: uppercase; font-size: 12.5px; overflow-wrap: break-word; min-width: 0; }
+  .set .p.ours { grid-area: a; } .set .p.them { grid-area: b; }
+  .set .p.ours.won { color: var(--blue-dark); } .set .p.them.won { color: var(--red); }
+  .set .s { display: contents; } .set .s i { display: none; }
+  .set .s b { text-align: center; font-size: 16px; font-weight: 900; font-style: italic; } .set .s .w1 { grid-area: w1; } .set .s .w2 { grid-area: w2; }
+  .games { grid-area: g; display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; max-width: 120px; }
+  .g { display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 26px; padding: 0 6px; border: 3px solid var(--ink); border-radius: 8px; background: var(--blue-dark); color: #fff; font-size: 11.5px; font-weight: 900; font-style: italic; text-decoration: none; cursor: pointer; }
+  .g.gfx-btn { background: var(--yellow); color: var(--ink); }
+  .g.none { background: none; border-color: transparent; color: #777; font-style: normal; font-weight: 700; cursor: default; }
+  /* A set's own graphic, opened in place under the set. */
+  .set-gfx::before { content: ''; display: block; padding-top: calc(100% + 44px); }
+  .set-gfx { grid-column: 1 / -1; position: relative; margin-top: 6px; border: 3px solid var(--ink); border-radius: 10px; overflow: hidden; background: var(--blue-dark); }
+  .set-gfx iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .btn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 16px; border: var(--line); background: var(--yellow); color: var(--ink); font-weight: 900; font-style: italic; font-size: 14px; text-transform: uppercase; text-decoration: none; cursor: pointer; transform: skewX(-12deg); box-shadow: 4px 4px 0 var(--ink); }
+  .btn > * , .btn { white-space: nowrap; }
+  .btn.white { background: #fff; }
+
+  /* About */
+  .facts-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 760px) { .facts-grid { grid-template-columns: minmax(0, 1fr); } }
+  .fact { padding: 12px 14px 14px; border: var(--line-thick); border-radius: 14px; background: #fff; color: var(--ink); box-shadow: 0 6px 0 rgba(0, 0, 0, .3); }
+  .fact .name { font-size: 17px; }
+  .fact p { margin: 5px 0 0; font-size: 14px; line-height: 1.5; color: #333; }
+  .fact.wide { grid-column: 1 / -1; }
+  .fact p + p { margin-top: 10px; }
+  .fact .links { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 12px; }
+  .fact.shout { background: var(--yellow); }
+  .fact.shout p { margin: 0; color: var(--ink); font-size: 18px; font-weight: 900; font-style: italic; line-height: 1.35; }
+  /* Sign-ups banner: a yellow strip with the TL;DR and the form button. */
+  .signup { display: flex; align-items: center; gap: 14px 18px; flex-wrap: wrap; padding: 14px 18px; border: var(--line-thick); border-radius: 14px; background: var(--yellow); color: var(--ink);
+    text-decoration: none; box-shadow: 0 6px 0 rgba(0, 0, 0, .3); }
+  .signup-text { flex: 1 1 320px; font-size: 15px; font-weight: 800; line-height: 1.45; }
+  .signup .btn { background: var(--red); color: #fff; font-size: 16px; padding: 8px 22px; }
+
+  /* Past seasons */
+  .past { display: flex; flex-direction: column; gap: 12px; }
+  .past-body { display: none; margin-top: 14px; }
+  .season.open .past-body { display: flex; flex-direction: column; gap: 24px; }
+  .season.open .chev { transform: rotate(180deg); }
+  .season > .card { cursor: pointer; }
+  .sub-head { font-size: 18px; font-weight: 900; font-style: italic; text-transform: uppercase; text-shadow: 0 2px 0 rgba(0, 0, 0, .4); margin: 0 0 8px; }
+
+  footer { max-width: 1080px; margin: 40px auto 24px; padding: 0 16px; font-size: 12px; line-height: 1.6; text-align: center; text-shadow: 0 1px 0 rgba(0, 0, 0, .5); }
+
+  .loading { padding: 10px 0; font-weight: 800; font-style: italic; text-shadow: 0 2px 0 rgba(0, 0, 0, .4); }
+  @media (max-width: 600px) {
+    .hero { gap: 14px; min-height: 0; padding-top: 18px; }
+    .logo { width: 92px; height: 92px; border-width: 5px; }
+    .summary .photo { width: 96px; } .summary .photo b { font-size: 40px; -webkit-text-stroke: 5px var(--ink); }
+    .summary .name { font-size: 24px; }
+    .card .place { font-size: 12px; }
+    .trow { grid-template-columns: 40px minmax(0, 1fr) 40px 56px; } .trow .gm { display: none; }
+    .table.ties .trow { grid-template-columns: 40px minmax(0, 1fr) 40px 76px; }
+    .trow .tm { font-size: 13.5px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .chev { transition: none; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></symbol>
+  <symbol id="i-discord" viewBox="0 0 24 24"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></symbol>
+</svg>
+
+<div class="bg" aria-hidden="true">
+  <div class="dots"></div>
+  <div class="speed"></div>
+  <div class="top"></div>
+  <div class="burst"></div>
+  <div class="bolt" id="bolt"></div>
+</div>
+
+<div class="page">
+  <div class="bar">
+    <a class="site" href="/"><img src="/brand/mismatched-logo.svg" alt="Mismatched" width="646" height="136" /></a>
+    <a class="home" href="/">Home</a>
+  </div>
+
+  <header class="hero">
+    <img class="logo" src="/brand/dmv-logo.png" alt="DMV VGC" width="150" height="150" />
+    <div class="heading">
+      <div class="tag" id="hero-tag">USPA</div>
+      <h1>DMV VGC</h1>
+      <div class="facts" id="hero-facts">United States Pokémon Association</div>
+    </div>
+  </header>
+    <!-- Community links: the DMV VGC Discord + X (same links and wording as the Invitational standings page) and the USPA Discord. -->
+    <div class="social" id="social">
+      <a class="sbtn discord" href="https://discord.gg/XPnFW6M33" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#i-discord"/></svg>Join the DMV VGC Discord</a>
+      <a class="sbtn discord" href="https://discord.gg/uTEGeTyXnE" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#i-discord"/></svg>Join the USPA Discord</a>
+      <a class="sbtn x" href="https://x.com/dmv_vgc" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#i-x"/></svg>Follow @dmv_vgc on X</a>
+    </div>
+
+  <main>
+    <!-- Sign-ups open: the announcement's TL;DR ("TL;DR:" dropped, approved). -->
+    <a class="signup" href="https://forms.gle/mmA93dz9dVZGYAUx6" target="_blank" rel="noopener noreferrer">
+      <span class="signup-text">USPA Sign ups are open, a tournament where every US region competes. Sign up by December 11th, and play in our tryout tournament on that date and asynchronous team tournament to be announced at a later date.</span>
+      <span class="btn"><span>Sign up</span></span>
+    </a>
+
+    <section>
+      <div class="sec-head"><div class="tag" id="season-tag">This season</div></div>
+      <div id="summary"><div class="loading">Loading…</div></div>
+    </section>
+
+    <div class="cols">
+      <section>
+        <div class="sec-head"><div class="title">Standings</div></div>
+        <div id="standings"></div>
+      </section>
+      <section>
+        <div class="sec-head"><div class="title">Roster</div></div>
+        <div id="roster"></div>
+      </section>
+    </div>
+
+    <section>
+      <div class="sec-head"><div class="title">Matches</div><div class="tag">Replays · graphics</div></div>
+      <div class="matches" id="matches"></div>
+    </section>
+
+    <!-- 2027 sign-ups: Nicholas's announcement, his wording (Discord pings and the form's preview text left out), with his
+         approved web edits (names for me/@mentions, Discord instead of "this server", form not sheet, etc., Pokémon). -->
+    <section id="join">
+      <div class="sec-head"><div class="title">Join the team</div><div class="tag">2027 sign-ups</div></div>
+      <div class="facts-grid">
+        <div class="fact wide"><div class="name">What is USPA?</div>
+          <p>USPA is the reason the DMV VGC Discord was first made, and where we get our Falinks logo from!</p>
+          <p>USPA is a prestigious community run tournament where every state (or collection of states) has a team, and the teams all play each other in a tournament to see which region is the best! It’s a great way to get better at the game and practice teambuilding and testing with a group. Our team covers DC, Maryland, and Virginia! You are eligible for our team if you live, work, or go to school in one of those states/ future states.</p>
+          <p>This year, teams have up to 14 members. Each week, 7 players are fielded to play one on one against 7 fielded players from the other team. They will have one week to find a time to play their opponent, so timing is flexible. They then post the replays.</p></div>
+        <div class="fact"><div class="name">Sign up</div>
+          <p>Although the form closes later (December 27th), to be considered for the DMV Falinks team please fill it out and submit it by December 11th.</p>
+          <p class="links"><a class="btn" href="https://forms.gle/mmA93dz9dVZGYAUx6" target="_blank" rel="noopener noreferrer"><span>Sign up</span></a>
+            <a class="btn white" href="https://discord.gg/uTEGeTyXnE" target="_blank" rel="noopener noreferrer"><span>USPA Discord</span></a></p></div>
+        <div class="fact"><div class="name">Tryouts</div>
+          <p>This year, the team managers are Nicholas, yotam and Twilite. We will be determining who makes it on the team relatively holistically, counting past tournament performance (including regionals, online, locals, etc.) and team tournament performance, and placement in our tryout tournament. We are looking to have the tryout tournament online on December 11th at 6:30 PM on Pokémon Showdown, so we can watch replays. We will also have a team tournament tryout, where we will split prospective team members into teams and have them scrim against each other in a mock USPA week. We will also accept replays and scrimming the managers, particularly for people who can’t make the tryout tournament or are newer who want more ways to show what they’ve got. Playing in the tournaments is not mandatory, but every new point of data helps build the case for you, especially if you are a newer player.</p></div>
+        <div class="fact"><div class="name">Practices</div>
+          <p>For this year, the plan is to have practices about once a week or so during active play where we hop on voice and go over replays/ figure out teams, and scrim. Attendance will not be strictly necessary, but this will be a good way to grow as a team and do even better this year! We may also have an in person kick off to start the season.</p></div>
+        <div class="fact"><div class="name">More ways to help</div>
+          <p>Because getting on will be competitive, most people who apply will not be able to make it. We still encourage everyone interested to apply however, and not to count yourself out. In addition, there are more ways to help the team, such as through helping with research and scrims. We will post more about that later. We are also looking for people who want to contribute to the DMV community as a whole, as an artist designing graphics (and potential DMV invitational qualifier merch!), commentators for streamed tournaments, programmers to help with various community projects, and more. If you are interested in helping with one of those please message Nicholas on Discord (themismatcher)!</p></div>
+        <div class="fact wide shout"><p>We are a very strong region, and if we come together I think we have a good shot at winning the entire tournament this year.</p></div>
+        <div class="fact wide"><div class="name">League links</div>
+          <p class="links"><a class="btn" href="https://docs.google.com/document/d/1P5Bg0VOtDlIA-Ar3rhsYPPkb1j4-_cb99tDHa9pgFm0/edit" target="_blank" rel="noopener noreferrer"><span>Rules</span></a>
+            <a class="btn white" id="master-link" href="#" target="_blank" rel="noopener noreferrer"><span>League sheet</span></a></p></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="sec-head"><div class="title">Past seasons</div></div>
+      <div class="past" id="past"></div>
+    </section>
+  </main>
+
+  <footer>Pokémon and all related names © Nintendo / Creatures Inc. / GAME FREAK inc. / The Pokémon Company. Mismatched.gg is a non-commercial fan site, not affiliated with or endorsed by them. USPA results come from the league's own sheet.</footer>
+</div>
+
+<script type="module">
+import { loadTeam } from '/uspa/uspa-data.js'
+
+const TEAM = new URLSearchParams(location.search).get('team') || 'DMV'
+// The graphics maker: same site in production; its dev server while drafting.
+const GEN = location.port === '8170' ? 'http://localhost:5180' : '/graphics'
+// Finished seasons, frozen as files (apps-script/make-past.js). Newest first.
+// The season sign-ups are for. Until the league sheet shows this season with games played, the page is in
+// off-season mode: the sheet's season is "last season" and the sign-up / tryout section sits at the top.
+const NEXT_SEASON = 6
+const PAST = [{ season: 'Season 5', file: '/uspa/past/season-5.json' }, { season: 'Season 4', file: '/uspa/past/season-4.json' }]
+
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
+const ord = n => { n = +n; const s = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]) }
+const $ = id => document.getElementById(id)
+const initials = s => { const w = String(s).replace(/[^\p{L}\p{N} ]/gu, ' ').trim().split(/\s+/); return (w.length > 1 ? w[0][0] + w[1][0] : (w[0] || '?').slice(0, 2)).toUpperCase() }
+const b64 = obj => { const bytes = new TextEncoder().encode(JSON.stringify(obj)); let s = ''; bytes.forEach(b => (s += String.fromCharCode(b))); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') }
+
+// ---------- background bolt (LoudBackground's zig-zag along the split) ----------
+function bolt() {
+  // The red panel ends below the header (logo, title, buttons): measured, so a taller header never runs into the bolt.
+  const bgEl = document.querySelector('.bg'), bottom = $('social').getBoundingClientRect().bottom - bgEl.getBoundingClientRect().top
+  bgEl.style.setProperty('--split-h', `${Math.max(430, Math.round((bottom + 26) / 0.8))}px`)
+  const a = 100, b = 80, w = 4, steps = 10, one = [], two = []
+  for (let i = 0; i <= steps; i++) {
+    const t = (100 * i) / steps, y = a + ((b - a) * t) / 100, k = i % 2 ? w * .45 : 0
+    one.push(`${t}% ${y - w / 2 + k}%`); two.unshift(`${t}% ${y + w / 2 + k}%`)
+  }
+  $('bolt').style.clipPath = `polygon(${[...one, ...two].join(', ')})`
+  // Centre the sunburst on the logo itself (its box on the page, from the background's top left).
+  const logo = document.querySelector('.logo'), bg = document.querySelector('.bg')
+  const r = logo.getBoundingClientRect(), box = bg.getBoundingClientRect()
+  bg.style.setProperty('--burst-x', `${r.left - box.left + r.width / 2}px`)
+  bg.style.setProperty('--burst-y', `${r.top - box.top + r.height / 2}px`)
+}
+bolt(); addEventListener('resize', bolt); document.fonts.ready.then(bolt); document.querySelector('.logo').addEventListener('load', bolt)
+
+// ---------- rendering one season (current or past) ----------
+const discord = (name, handle) => `<span class="pill discord"><svg aria-hidden="true"><use href="#i-discord"/></svg>${name ? `${esc(name)} <i>${esc(handle)}</i>` : esc(handle)}</span>`
+
+function standingsHtml(d) {
+  // Seasons with ties: a wider record column, headed W–L–T, and every record shows its ties (6–0–1, 6–1–0).
+  const ties = d.standings.some(s => +s.Ties)
+  return `<div class="table ${ties ? 'ties' : ''}"><div class="trow head"><span class="pl">#</span><span class="tm">Team</span><span>Pts</span><span class="rec">${ties ? 'W–L–T' : 'W–L'}</span><span class="gm">Sets</span></div>
+    ${d.standings.map((s, i) => `<div class="trow ${s.Team === d.team ? 'us' : i % 2 ? 'red' : ''} ${+s.Place <= 4 ? 'cut' : ''}">
+      <span class="pl">${esc(s.Place)}</span><span class="tm">${esc(s.Team).replace(/\//g, '/<wbr>')}</span><span>${esc(s.Points)}</span>
+      <span class="rec">${esc(s.Wins)}–${esc(s.Losses)}${ties ? '–' + esc(s.Ties || 0) : ''}</span><span class="gm">${esc(s['Set wins'])}–${esc(s['Set losses'])}</span></div>`).join('')}
+  </div><p class="note">Top 4 (yellow edge) make playoffs.</p>`
+}
+
+function rosterHtml(d) {
+  const managers = new Set(d.roster.filter(r => r.Role === 'Manager').map(m => m.Discord.toLowerCase()))
+  const players = d.roster.filter(r => r.Role === 'Player')
+  // Top 8's colours: checkerboard of red and blue across the two columns.
+  return `<div class="roster">${players.map((p, i) => `<div class="card ${Math.floor(i / 2) % 2 === i % 2 ? 'red' : 'blue'}">
+      <div class="photo"><b>${esc(initials(p.Name))}</b></div>
+      <div class="info"><div class="name">${esc(p.Name)}</div><div class="sub">${esc(p.Discord)}</div>${managers.has(p.Discord.toLowerCase()) ? '<span class="mgr">Manager</span>' : ''}</div>
+    </div>`).join('')}</div>`
+}
+
+/** Each team's logo in the graphics maker (public/uspa-logos, from the league sheet); missing ones fall back to a letter. */
+const logoFor = team => `uspa-logos/${team.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')}.png`
+
+/** The name a team goes by on the graphics (the sheet says "DMV"; we're the DMV Falinks). */
+const GFX_NAMES = { DMV: 'DMV Falinks' }
+const gfxName = team => GFX_NAMES[team] || team
+
+/** Team Battle graphic data for one match (team A = our team). */
+function battleData(d, m, seasonLabel) {
+  const usA = m['Team A'] === d.team
+  const opp = usA ? m['Team B'] : m['Team A']
+  const label = m.Stage === 'Playoffs' ? m.Week : `Week ${m.Week}`
+  const sets = d.sets.filter(s => s.Stage === m.Stage && s.Week === m.Week && (s['Team A'] === opp || s['Team B'] === opp))
+  return {
+    kind: 'teamBattle', league: `USPA ${seasonLabel}`, week: label, teams: [{ name: gfxName(d.team), logo: logoFor(d.team) }, { name: gfxName(opp), logo: logoFor(opp) }],
+    // Every set, so the graphic's score matches the sheet; one with no replay is drawn from the names and score.
+    sets: sets.filter(s => s['Wins A'] !== '' || s['Game 1']).map(s => {
+      const us = s['Team A'] === d.team
+      return {
+        link: s['Game 3'] || s['Game 2'] || s['Game 1'] || undefined,
+        names: us ? [s['Player A'], s['Player B']] : [s['Player B'], s['Player A']],
+        score: us ? [+s['Wins A'], +s['Wins B']] : [+s['Wins B'], +s['Wins A']],
+      }
+    }),
+  }
+}
+const frame = (data, title) => `<iframe loading="lazy" title="${esc(title)}" src="${GEN}/embed.html?inline#${b64(data)}"></iframe>`
+
+function matchesHtml(d, seasonLabel) {
+  return d.matches.map((m, idx) => {
+    const usA = m['Team A'] === d.team
+    const opp = usA ? m['Team B'] : m['Team A']
+    const [ours, theirs] = usA ? [+m['Score A'], +m['Score B']] : [+m['Score B'], +m['Score A']]
+    const label = m.Stage === 'Playoffs' ? m.Week : `Week ${m.Week}`
+    const short = m.Stage === 'Playoffs' ? m.Week.replace(/^Top /, 'T') : `W${m.Week}`
+    if (m.Bye) return `<div class="match bye"><div class="card"><div class="photo"><b>${esc(short)}</b><div class="place">${esc(label)}</div></div><div class="info"><div class="who"><div class="name">Bye</div><div class="sub">No match this week</div></div></div></div></div>`
+    const sets = d.sets.filter(s => s.Stage === m.Stage && s.Week === m.Week && (s['Team A'] === opp || s['Team B'] === opp))
+    const done = ours + theirs > 0
+    const hasLinks = sets.some(s => s['Game 1'])
+    const win = ours > theirs, tie = ours === theirs
+    const color = !done ? '' : win ? 'blue' : tie ? '' : 'red'
+    const rows = sets.map((s, k) => {
+      const usSideA = s['Team A'] === d.team
+      const [p1, w1, w2, p2] = usSideA ? [s['Player A'], s['Wins A'], s['Wins B'], s['Player B']] : [s['Player B'], s['Wins B'], s['Wins A'], s['Player A']]
+      const links = ['Game 1', 'Game 2', 'Game 3'].map(g => s[g]).filter(Boolean)
+      const games = links.map((u, j) => `<a class="g" href="${esc(u)}" target="_blank" rel="noopener noreferrer" title="Replay, game ${j + 1}">G${j + 1}</a>`).join('')
+      const gfx = links.length ? `<button class="g gfx-btn" data-set="${idx}:${k}" title="Show this set's graphic">★</button>` : ''
+      const score = w1 === '' && w2 === '' ? '<b class="w1">–</b>' : `<b class="w1">${esc(w1)}</b><i>–</i><b class="w2">${esc(w2)}</b>`
+      return `<div class="set"><span class="p ours ${+w1 > +w2 ? 'won' : ''}">${esc(p1)}</span><span class="s">${score}</span><span class="p them ${+w2 > +w1 ? 'won' : ''}">${esc(p2)}</span><span class="games">${games || '<span class="g none">No replay</span>'}${gfx}</span></div>`
+    }).join('')
+    return `<div class="match" data-idx="${idx}">
+      <div class="card ${color}">
+        <div class="photo"><b>${esc(short)}</b><div class="place">${esc(label)}</div></div>
+        <div class="info">
+          <div class="who"><div class="vs">VS</div><div class="name">${esc(opp)}</div></div>
+          ${done ? `<span class="score">${ours}–${theirs}</span><span class="res ${win ? '' : 'l'}">${win ? 'Win' : tie ? 'Tie' : 'Loss'}</span>` : '<span class="sub">Not played yet</span>'}
+        </div>
+      </div>
+      ${hasLinks ? `<div class="gfx">${frame(battleData(d, m, seasonLabel), `${d.team} vs ${opp}, ${label}`)}</div>` : ''}
+      ${sets.length ? `<button class="sets-toggle" aria-expanded="false"><span>Sets &amp; replays</span><span class="chev" aria-hidden="true">▼</span></button>
+      <div class="sets">${rows}</div>` : ''}
+    </div>`
+  }).join('') || '<div class="loading">No matches yet.</div>'
+}
+
+/** Hooks up a rendered match list: the sets toggle (opening it draws every set's graphic under its set), and
+ *  each set's ★ (shows / hides that set's graphic). */
+function wire(root, d, seasonLabel) {
+  const showSet = btn => {
+    const row = btn.closest('.set')
+    if (row.querySelector('.set-gfx')) return
+    const [mi, k] = btn.dataset.set.split(':').map(Number)
+    const m = d.matches[mi]
+    const usA = m['Team A'] === d.team
+    const opp = usA ? m['Team B'] : m['Team A']
+    const label = m.Stage === 'Playoffs' ? m.Week : `Week ${m.Week}`
+    const s = d.sets.filter(x => x.Stage === m.Stage && x.Week === m.Week && (x['Team A'] === opp || x['Team B'] === opp))[k]
+    row.insertAdjacentHTML('beforeend', `<div class="set-gfx">${frame({ kind: 'match', links: ['Game 1', 'Game 2', 'Game 3'].map(g => s[g]).filter(Boolean), round: label, event: `USPA ${seasonLabel}`,
+      score: s['Team A'] === d.team ? [+s['Wins A'], +s['Wins B']] : [+s['Wins B'], +s['Wins A']] }, `${s['Player A']} vs ${s['Player B']}`)}</div>`)
+  }
+  root.addEventListener('click', e => {
+    const sb = e.target.closest('[data-set]')
+    if (sb) {
+      const open = sb.closest('.set').querySelector('.set-gfx')
+      if (open) open.remove(); else showSet(sb)
+      return
+    }
+    const t = e.target.closest('.sets-toggle')
+    if (!t) return
+    const match = t.closest('.match')
+    const opened = match.classList.toggle('open')
+    t.setAttribute('aria-expanded', opened)
+    if (opened) match.querySelectorAll('[data-set]').forEach(showSet)
+  })
+}
+
+function summaryHtml(d, seasonLabel) {
+  const me = d.standings.find(s => s.Team === d.team) || {}
+  const managers = d.roster.filter(r => r.Role === 'Manager')
+  const tie = +me.Ties ? `–${me.Ties}` : ''
+  return `<div class="card first summary">
+    <div class="photo"><b>${esc(ord(me.Place || 0))}</b><div class="place">${esc(d.division)}</div></div>
+    <div class="info">
+      <div class="name">${esc(seasonLabel)} · ${esc(d.division)} division</div>
+      <div class="stats">
+        <div class="stat"><b>${esc(ord(me.Place || 0))}</b><span>of ${d.standings.length}</span></div>
+        <div class="stat"><b>${esc(me.Wins)}–${esc(me.Losses)}${tie}</b><span>Record</span></div>
+        <div class="stat"><b>${esc(me.Points)}</b><span>Points</span></div>
+        <div class="stat"><b>${esc(me['Set wins'])}–${esc(me['Set losses'])}</b><span>Sets</span></div>
+      </div>
+      ${managers.length ? `<div class="pills"><span class="lbl">Managers · on Discord</span>${managers.map(m => discord(m.Name, m.Discord)).join('')}</div>` : ''}
+    </div>
+  </div>`
+}
+
+// ---------- this season (live) ----------
+let d
+try { d = await loadTeam(TEAM) } catch (e) { $('summary').innerHTML = `<div class="loading">Couldn't load the league data. Try again in a minute.</div>`; throw e }
+d.team = TEAM
+const seasonLabel = (d.info['Master sheet name'].match(/Season\s*\d+/i) || ['This season'])[0]
+$('master-link').href = d.info['Master sheet']
+const seasonNum = +(seasonLabel.match(/\d+/) || [0])[0]
+const played = d.matches.some(m => +m['Score A'] + +m['Score B'] > 0)
+const offSeason = seasonNum < NEXT_SEASON || !played
+$('hero-tag').textContent = offSeason ? `USPA · Season ${NEXT_SEASON} sign-ups` : `USPA · ${seasonLabel}`
+if (offSeason) document.querySelector('.signup').after($('join'))
+$('hero-facts').textContent = offSeason ? 'United States Pokémon Association' : `United States Pokémon Association · ${d.division} division`
+$('season-tag').textContent = `${seasonLabel} · ${offSeason ? 'last season' : 'this season'}`
+$('summary').innerHTML = summaryHtml(d, seasonLabel)
+$('standings').innerHTML = standingsHtml(d)
+$('roster').innerHTML = rosterHtml(d)
+$('matches').innerHTML = matchesHtml(d, seasonLabel)
+wire($('matches'), d, seasonLabel)
+
+// ---------- past seasons (frozen files, loaded when opened) ----------
+const past = PAST.filter(p => p.season !== seasonLabel)
+$('past').innerHTML = past.length ? past.map((p, i) => `<div class="season" data-i="${i}">
+    <div class="card ${i % 2 ? 'blue' : 'red'}" role="button" tabindex="0">
+      <div class="photo"><b>${esc(p.season.replace(/Season\s*/, 'S'))}</b></div>
+      <div class="info" style="display:flex;align-items:center;gap:12px"><div style="flex:1;min-width:0"><div class="name">${esc(p.season)}</div><div class="sub" data-sum>Tap to see the roster, matches and replays</div></div><span class="chev" aria-hidden="true">▼</span></div>
+    </div>
+    <div class="past-body"></div>
+  </div>`).join('') : '<div class="loading">Earlier seasons go here once their league sheets are added.</div>'
+// Fill each summary line now (small files), the full view on open.
+past.forEach(async (p, i) => {
+  const el = $('past').querySelector(`.season[data-i="${i}"]`)
+  const pd = await (await fetch(p.file)).json()
+  const me = pd.standings.find(s => s.Team === pd.team) || {}
+  const playoff = pd.matches.filter(m => m.Stage === 'Playoffs')
+  const lastPlayoff = playoff[playoff.length - 1]
+  const went = lastPlayoff ? ` · playoffs: ${lastPlayoff.Week}` : ''
+  el.querySelector('[data-sum]').textContent = `${pd.year} · ${pd.division} · ${ord(me.Place)} of ${pd.standings.length} · ${me.Wins}–${me.Losses}${+me.Ties ? '–' + me.Ties : ''}${went}`
+  el.querySelector('.card').addEventListener('click', () => {
+    const body = el.querySelector('.past-body')
+    if (!body.dataset.done) {
+      body.innerHTML = `<div><p class="sub-head">Standings</p>${standingsHtml(pd)}</div><div><p class="sub-head">Roster</p>${rosterHtml(pd)}</div><div><p class="sub-head">Matches</p><div class="matches">${matchesHtml(pd, p.season)}</div></div>`
+      wire(body, pd, p.season)
+      body.dataset.done = '1'
+    }
+    el.classList.toggle('open')
+  })
+})
+</script>
+</body>
+</html>

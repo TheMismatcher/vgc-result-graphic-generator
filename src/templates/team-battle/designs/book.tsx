@@ -12,6 +12,7 @@ import { TeamName } from './shared'
 import './book.css'
 import { gt } from '../../../i18n'
 import { gtFormatName } from '../../../data/options'
+import { teamResult } from '../../shared/format'
 
 const W = 1080
 const H = 1350
@@ -84,7 +85,7 @@ export const makeBookResult = (result: 'win' | 'loss', theme: SideTheme): TeamBa
         </div>
 
         <footer className="tbx-bk-foot">
-          <FitText className="tbx-bk-foot-title" text={result === 'win' ? gt('gfx.teamBattle.winScore', { team: us, score1: data.score[0], score2: data.score[1] }) : gt('gfx.teamBattle.fallScore', { team: us, score1: data.score[0], score2: data.score[1] })} max={40} width={960} min={22} />
+          <FitText className="tbx-bk-foot-title" text={teamResult(result === 'win' ? 'win' : 'fall', us, data.score, a.grammar)} max={40} width={960} min={22} />
           <div className="tbx-bk-foot-facts">{facts}</div>
         </footer>
       </div>

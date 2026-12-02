@@ -98,19 +98,19 @@ export function usePokemonSrc(id: string, size: number) {
 
 /** A Pokémon render with its held item (and Tera type when the format uses it). */
 export function MonSprite({ mon, size, showTera, style }: { mon: Mon; size: number; showTera?: boolean; style?: CSSProperties }) {
-  const { showMegas } = useDisplay()
+  const { showMegas, showTera: teraOn } = useDisplay()
   const pixel = useSpriteKind() === 'pixel'
   const pokemon = mon.pokemon ? displayPokemon(mon, showMegas) : ''
   const src = useFxSrc(usePokemonSrc(pokemon, size), mon) // Terastal / Dynamax look when a layout asks
   if (!mon.pokemon) return <div className="dmv-mon" style={{ width: size, height: size, ...style }} />
   const item = mon.item ? (pixel && sprites.itemPixel(mon.item)) || sprites.item(mon.item) : ''
   const pixelItem = pixel ? !!sprites.itemPixel(mon.item) : sprites.itemIsPixel(mon.item)
-  const tera = showTera ? teraType(mon.tera) : undefined
+  const tera = showTera && teraOn ? teraType(mon.tera) : undefined
   return (
     <div className={`dmv-mon${pixel ? ' pixel' : ''}`} style={{ width: size, height: size, ...style }}>
       {src ? <img className="render" src={src} alt={getPokemon(pokemon)?.name ?? ''} /> : <span className="render" />}
       {item && <img className={`item ${pixelItem ? 'pixel' : ''}`} src={item} alt={getItem(mon.item)?.name ?? ''} />}
-      {tera && <div className="tera" style={{ background: tera.color }} title={tera.name} />}
+      {tera && <img className="tera" src={sprites.tera(tera.id)} alt={tera.name} title={tera.name} />}
     </div>
   )
 }
