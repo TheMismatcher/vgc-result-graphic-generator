@@ -13,7 +13,15 @@ each tool.
 - **Credits** (`credits/index.html`, at `/credits/`, linked from the footer): the people, data and art
   sources, libraries and fonts, and how to reach Nicholas and Tovah on Discord. Its paths are absolute (`/fonts`,
   `/brand`…) because DigitalOcean serves it at `/credits` without the trailing slash.
-- **`site.js`**, shared by both pages: the text helpers (`t()`, language, `?ids`) and the tile wall (`MONS`, `SEED`,
+- **Page not found** (`404.html`): DigitalOcean's static sites serve `404.html` (the default error document)
+  for any address the component doesn't have, so it needs no spec change. It shows at the address that was
+  asked for, so its paths are absolute. A Gen 1 battle with MISSINGNO. (menu: Home, Graphics, Standings, Run =
+  go back) on a Mosaic wall where every tile is a MissingNo. form: Red/Blue and Yellow glitch blocks, Ghost,
+  Kabutops and Aerodactyl Fossils (also their Japanese Red/Green versions). The sprites are pixel for pixel
+  from the games (`scripts/home-missingno.json`: pret/pokered for the Ghost and fossils, Bulbagarden Archives
+  for the glitch blocks); `npm run home:missingno` writes them to `missingno.svg`, one path per Game Boy shade,
+  coloured by the page. Drawn only at 1x/2x/3x so pixels stay square. Font: Press Start 2P (`fonts/`).
+- **`site.js`**, shared by all three pages: the text helpers (`t()`, language, `?ids`) and the tile wall (`MONS`, `SEED`,
   `drawWall()`).
 
 Plain static files, no build step. It lives in this repo so it shares the generator's string catalog.

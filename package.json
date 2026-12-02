@@ -15,6 +15,7 @@
     "i18n:apply": "node scripts/i18n/apply.mjs",
     "i18n:home": "node scripts/i18n/home.mjs",
     "home:wall": "node scripts/home-wall.mjs",
+    "home:missingno": "node scripts/home-missingno.mjs",
     "render-diff": "node scripts/i18n/render-diff.mjs"
   },
   "dependencies": {

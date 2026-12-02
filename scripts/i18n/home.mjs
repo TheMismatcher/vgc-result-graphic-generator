@@ -1,5 +1,5 @@
-// The mismatched.gg pages (home/index.html, home/credits/index.html) take their text from this app's string
-// catalog (src/i18n/en.json, keys ui.home.* and ui.credits.* plus any other key they show). They're plain HTML
+// The mismatched.gg pages (home/index.html, home/credits/index.html, home/404.html) take their text from this app's string
+// catalog (src/i18n/en.json, keys ui.home.*, ui.credits.* and ui.notFound.* plus any other key they show). They're plain HTML
 // pages with no build step, so this script writes the catalog's English into each:
 //   - the text of every element with data-i18n="key",
 //   - the alt / content attribute of elements with data-i18n-alt / data-i18n-content,
@@ -16,8 +16,8 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { EN, ROOT, readJson } from './lib.mjs'
 
-const PAGES = ['home/index.html', 'home/credits/index.html']
-const PREFIXES = ['ui.home.', 'ui.credits.'] // catalog keys that only these pages use
+const PAGES = ['home/index.html', 'home/credits/index.html', 'home/404.html']
+const PREFIXES = ['ui.home.', 'ui.credits.', 'ui.notFound.'] // catalog keys that only these pages use
 const check = process.argv.includes('--check')
 const en = readJson(EN)
 const problems = []
