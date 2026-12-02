@@ -675,7 +675,9 @@ export function StylePicker<T extends Template>({ templates: all, current: picke
               <button
                 key={style}
                 type="button"
-                data-tour={i < 3 ? 'styles' : undefined}
+                // First row: 3 cards on phones, 4 from sm up (data-tour-sm, see Tour.tsx measure()).
+                data-tour={i < 4 ? 'styles' : undefined}
+                data-tour-sm={i === 3 ? '' : undefined}
                 title={own ? undefined : t('ui.picker.styleMissingTitle', { style: styleName(style), layout: target.layout ? layoutName(target.layout) : t('ui.picker.ownLayout') })}
                 onClick={() => onSelect(target.id)}
                 className={`rounded-xl border-2 p-1.5 text-left transition ${style === currentStyle ? 'border-[#b3121b] bg-red-50' : retired ? 'border-amber-400 bg-amber-50 hover:border-amber-600' : own ? 'border-slate-200 hover:border-slate-400' : 'border-dashed border-slate-300 hover:border-slate-500'}`}
