@@ -20,6 +20,16 @@
   background: var(--ink);
 }
 
+/* Classic Flipped: swap the red and blue sets (the Branding colours still drive both). */
+.dmv-flip .dmv {
+  --red: var(--brand-blue, #6b9cf6);
+  --red-dark: var(--brand-blue-dark, #1f4fa3);
+  --red-light: var(--brand-blue-light, #8fb6ff);
+  --blue: var(--brand-red, #b3121b);
+  --blue-dark: var(--brand-red-dark, #7f0b12);
+  --blue-light: var(--brand-red-light, #e0242e);
+}
+
 /* Big white italic text with a thick black outline and drop shadow, like the banner. */
 .dmv-title {
   font-weight: 900;

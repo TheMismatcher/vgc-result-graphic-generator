@@ -27,6 +27,17 @@ export function withPixelSprites<T extends { id: string; name: string; Component
   return { ...t, id: `${t.id}-pixel`, name: `${t.name} · Pixel Sprites`, Component }
 }
 
+/** Classic Flipped: the red and blue swap places everywhere in the template (see `.dmv-flip` in brand.css). */
+export function withClassicFlip<T extends { id: string; name: string; Component: (props: { data: never }) => JSX.Element }>(t: T): T {
+  const Inner = t.Component as (props: object) => JSX.Element
+  const Component = (props: object) => (
+    <div className="dmv-flip" style={{ display: 'contents' }}>
+      <Inner {...props} />
+    </div>
+  )
+  return { ...t, id: `${t.id}-flipped`, name: `${t.name} · Flipped`, Component }
+}
+
 // Pixel sprites: trimmed to the Pokémon (the 96px sheets have wide empty margins) and scaled up on a canvas
 // with nearest-neighbour, at the size they're shown, so the preview and the PNG both get crisp square pixels.
 const pixelCache = new Map<string, Promise<string>>()

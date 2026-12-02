@@ -1,5 +1,5 @@
 import { WideColumns, WideColumnsLoud, WideColumnsPlain, WideColumnsPlainLoud, WideColumnsPlainWhite, WideColumnsWhite, WideRows, WideRowsLoud, WideRowsWhite, WideSpotlight, WideSpotlightLoud, WideSpotlightWhite } from './wide'
-import { withPixelSprites } from './shared/parts'
+import { withPixelSprites, withClassicFlip } from './shared/parts'
 import { withLoudFlip } from './shared/LoudBackground'
 // Every template the generator can output. Add new designs here.
 
@@ -142,8 +142,18 @@ const COMIC_BOOK: [StandingsTemplate, StandingsLayout][] = [[TopCutLoud, 'topcut
 
 const COMIC_BOOK_PIXEL = COMIC_BOOK.map(([t, l]) => [withPixelSprites(t), l] as [StandingsTemplate, StandingsLayout])
 
+const CLASSIC: [StandingsTemplate, StandingsLayout][] = [[TopCutClean, 'topcut'], [Top8Photos, 'top8photos'], [Top8Mixed, 'top8mixed'], [Top4Photos, 'top4photos'], [Champion, 'champion'], [ChampionPhoto, 'championphoto'], [Bracket, 'bracket'], [WideRows, 'widerows'], [WideSpotlight, 'widespot'], [WideColumns, 'widecols'], [WideColumnsPlain, 'widecolsplain']]
+const CLASSIC_PIXEL = CLASSIC.map(([t, l]) => [withPixelSprites(t), l] as [StandingsTemplate, StandingsLayout])
+const classicFlipEntry = ([t, l]: [StandingsTemplate, StandingsLayout]) => [withClassicFlip(t), l] as [StandingsTemplate, StandingsLayout]
+
 export const STANDINGS_TEMPLATES: StandingsTemplate[] = [
-  ...tag('Classic', [[TopCutClean, 'topcut'], [Top8Photos, 'top8photos'], [Top8Mixed, 'top8mixed'], [Top4Photos, 'top4photos'], [Champion, 'champion'], [ChampionPhoto, 'championphoto'], [Bracket, 'bracket'], [WideRows, 'widerows'], [WideSpotlight, 'widespot'], [WideColumns, 'widecols'], [WideColumnsPlain, 'widecolsplain']]),
+  // Classic: HOME 3D renders or pixel sprites (Sprites switch), original or red/blue reversed (Colors switch).
+  ...versions('Classic', [
+    ['Classic', { sprites: 'render', colors: 'standard' }, CLASSIC],
+    ['Classic Pixel', { sprites: 'pixel', colors: 'standard' }, CLASSIC_PIXEL],
+    ['Classic Flipped', { sprites: 'render', colors: 'flipped' }, CLASSIC.map(classicFlipEntry)],
+    ['Classic Pixel Flipped', { sprites: 'pixel', colors: 'flipped' }, CLASSIC_PIXEL.map(classicFlipEntry)],
+  ]),
   // Comic Book: HOME 3D renders or pixel sprites (Sprites switch), original or flipped red/blue background (Colors switch).
   ...versions('Comic Book', [
     ['Comic Book', { sprites: 'render', colors: 'standard' }, COMIC_BOOK],
@@ -273,7 +283,8 @@ const DAY2_PLACE_STYLES = new Set([...CONDENSED_STYLES.find((g) => g.card === 'G
 const day2 = (style: string, t: Day2Template): Day2Template => ({ ...t, style })
 export const DAY2_TEMPLATES: Day2Template[] = [
   day2('Stream', Day2Clean),
-  day2('Classic', Day2Classic),
+  day2('Classic', { ...Day2Classic, look: { colors: 'standard' } }),
+  { ...withClassicFlip(Day2Classic), style: 'Classic Flipped', variantOf: 'Classic', look: { colors: 'flipped' } },
   day2('Comic Book', { ...Day2ComicBook, look: { colors: 'standard' } }),
   { ...withLoudFlip(Day2ComicBook), style: 'Comic Book Flipped', variantOf: 'Comic Book', look: { colors: 'flipped' } },
   day2('Mosaic', RegionalMosaic),
@@ -305,12 +316,12 @@ function sideTemplates<T extends Template>(own: [T, string][], themed: (theme: S
   })
   return [...own.map(([t, style]) => ({ ...t, style })), ...list.sort((a, b) => order(a) - order(b))]
 }
-// Comic Book on the side tabs: a twin with red and blue swapped on the background, on the Colors switch.
+// Comic Book and Classic on the side tabs: a twin with red and blue swapped, on the Colors switch.
 function withFlipped<T extends Template>(t: T): T[] {
   const poster = t.style === 'Comic Book Poster' || t.style?.startsWith('Comic Book Poster · ')
-  if (!poster && t.style !== 'Comic Book' && !t.style?.startsWith('Comic Book · ')) return [t]
-  const family = poster ? 'Comic Book Poster' : 'Comic Book'
-  const flipped = (poster ? withPosterFlip(t as never) : withLoudFlip(t as never)) as T
+  const family = poster ? 'Comic Book Poster' : [ 'Comic Book', 'Classic' ].find((f) => t.style === f || t.style?.startsWith(`${f} · `))
+  if (!family) return [t]
+  const flipped = (poster ? withPosterFlip(t as never) : family === 'Classic' ? withClassicFlip(t as never) : withLoudFlip(t as never)) as T
   return [
     { ...t, look: { ...t.look, colors: 'standard' } },
     { ...flipped, style: t.style!.replace(family, `${family} Flipped`), variantOf: family, look: { ...t.look, colors: 'flipped' } },
