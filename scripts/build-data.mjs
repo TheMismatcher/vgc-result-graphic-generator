@@ -2,6 +2,8 @@
 //
 //   npm run data            -> rebuild lists + download any sprites not yet on disk
 //   npm run data -- --force -> re-download every sprite
+//   npm run data -- --scan  -> only rebuild public/data/team-scan.json (move pools; e.g. after a new
+//                              Champions regulation set reaches Showdown)
 //
 // Outputs:
 //   src/data/pokemon.json, src/data/items.json
@@ -19,6 +21,7 @@ import path from 'node:path'
 import os from 'node:os'
 import { fileURLToPath } from 'node:url'
 import { buildNames } from './build-names.mjs'
+import { showdownFile } from './showdown.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const CSV = 'https://raw.githubusercontent.com/PokeAPI/pokeapi/master/data/v2/csv'
@@ -26,6 +29,7 @@ const SPRITES = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprite
 const ENGLISH = '9'
 const HOME_SIZE = 240 // px; HOME renders are 512px, this keeps the repo small
 const FORCE = process.argv.includes('--force')
+const SCAN_ONLY = process.argv.includes('--scan')
 
 // Held-item categories worth offering in the item picker.
 const ITEM_CATEGORIES = new Set([
@@ -293,7 +297,14 @@ async function buildTeamScan() {
   console.log('Building team-scan data…')
   const get = async (f) => (await fetch(`https://play.pokemonshowdown.com/data/${f}`)).json()
   const [dex, learnsets, moves] = await Promise.all([get('pokedex.json'), get('learnsets.json'), get('moves.json')])
-  const moveNames = Object.values(moves).filter((m) => !m.isNonstandard || m.isNonstandard === 'Past' || m.isNonstandard === 'Future').map((m) => m.name)
+  // Pokémon Champions has its own move pools. Showdown's Champions formats read them from
+  // data/mods/champions (always the current regulation set; older sets move to championsreg<x>).
+  // Champions Pokémon get those; every other Pokémon keeps the main (Scarlet/Violet and older) ones.
+  const champ = await showdownFile('data/mods/champions/learnsets.ts')
+  const sid = (name) => name.toLowerCase().replace(/[^a-z0-9]/g, '')
+  // Moves from earlier games count too ('Past'), and 'Unobtainable' ones (not learnable in Scarlet/Violet)
+  // because Pokémon Champions brings some back (Corrosive Gas, Burn Up, Power Shift).
+  const moveNames = Object.values(moves).filter((m) => !m.isNonstandard || ['Past', 'Future', 'Unobtainable'].includes(m.isNonstandard)).map((m) => m.name)
   const moveIndex = new Map(moveNames.map((n, i) => [n.toLowerCase().replace(/[^a-z0-9]/g, ''), i]))
   const abilityNames = []
   const abilityIndex = new Map()
@@ -302,7 +313,19 @@ async function buildTeamScan() {
     return abilityIndex.get(name)
   }
   const ownMoves = (id) => Object.keys(learnsets[id]?.learnset ?? {})
+  const champMoves = (id, entry) => {
+    for (const k of [id, entry.changesFrom && sid(entry.changesFrom), entry.baseSpecies && sid(entry.baseSpecies)]) {
+      if (k && champ[k]?.learnset) return Object.keys(champ[k].learnset)
+    }
+    return null
+  }
+  let fromChampions = 0
   const movesFor = (id, entry) => {
+    const inChampions = champMoves(id, entry)
+    if (inChampions) {
+      fromChampions++
+      return inChampions.map((m) => moveIndex.get(m)).filter((i) => i !== undefined)
+    }
     const all = new Set(ownMoves(id))
     if (!all.size && entry.changesFrom) ownMoves(entry.changesFrom.toLowerCase().replace(/[^a-z0-9]/g, '')).forEach((m) => all.add(m))
     if (!all.size && entry.baseSpecies) ownMoves(entry.baseSpecies.toLowerCase().replace(/[^a-z0-9]/g, '')).forEach((m) => all.add(m))
@@ -324,7 +347,7 @@ async function buildTeamScan() {
   }
   await mkdir(path.join(ROOT, 'public/data'), { recursive: true })
   await writeFile(path.join(ROOT, 'public/data/team-scan.json'), JSON.stringify({ moves: moveNames, abilities: abilityNames, species }))
-  console.log(`Team-scan data: ${species.length} species, ${moveNames.length} moves, ${abilityNames.length} abilities.`)
+  console.log(`Team-scan data: ${species.length} species (${fromChampions} with Champions move pools), ${moveNames.length} moves, ${abilityNames.length} abilities.`)
 }
 
 // Types for every Pokémon in pokemon.json (the trading-card styles use them for energy symbols), matched
@@ -347,6 +370,10 @@ async function buildTypes(pokemon) {
   console.log(`Types: ${Object.keys(types).length} of ${pokemon.length} Pokémon.`)
 }
 
+if (SCAN_ONLY) {
+  await buildTeamScan()
+  process.exit(0)
+}
 const pokemon = await buildPokemon()
 await buildTypes(pokemon)
 await buildTeamScan()

@@ -48,7 +48,7 @@ function assign(entries: Entry[], players: Player[], keepTargets = false): Entry
   return out
 }
 
-export function BulkTeamSheetImport({ players, onApply, onCancel }: { players: Player[]; onApply: (players: Player[]) => void; onCancel: () => void }) {
+export function BulkTeamSheetImport({ players, format, onApply, onCancel }: { players: Player[]; format?: string; onApply: (players: Player[]) => void; onCancel: () => void }) {
   const [entries, setEntries] = useState<Entry[]>([])
   const [busy, setBusy] = useState('')
   const [errors, setErrors] = useState<string[]>([])
@@ -62,7 +62,7 @@ export function BulkTeamSheetImport({ players, onApply, onCancel }: { players: P
       const progress = (status: string) => (list.length > 1 ? t('ui.import.teamSheet.fileProgress', { i: i + 1, total: list.length, name: file.name, status }) : status)
       setBusy(progress(t('ui.import.teamSheet.starting')))
       try {
-        const sheets = await readTeamSheets(file, (m) => setBusy(progress(m)))
+        const sheets = await readTeamSheets(file, (m) => setBusy(progress(m)), format)
         sheets.forEach((sheet, j) =>
           found.push({ id: crypto.randomUUID(), source: sheets.length > 1 ? t('ui.import.teamSheet.sourceSheet', { name: file.name, n: j + 1 }) : file.name, sheet, target: SKIP, open: false }),
         )

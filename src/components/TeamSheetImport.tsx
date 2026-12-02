@@ -12,7 +12,7 @@ import { t } from '../i18n'
 const POKEMON_OPTIONS: Option[] = POKEMON.map((p) => ({ id: p.id, label: p.name, icon: sprites.icon(p.id) }))
 const ITEM_OPTIONS: Option[] = ITEMS.map((i) => ({ id: i.id, label: i.name, icon: sprites.item(i.id) || undefined }))
 
-export function TeamSheetImport({ onDone, onCancel }: { onDone: (team: Mon[], playerName: string) => void; onCancel: () => void }) {
+export function TeamSheetImport({ format, onDone, onCancel }: { format?: string; onDone: (team: Mon[], playerName: string) => void; onCancel: () => void }) {
   const [busy, setBusy] = useState('')
   const [error, setError] = useState('')
   const [sheet, setSheet] = useState<TeamSheet | null>(null)
@@ -22,7 +22,7 @@ export function TeamSheetImport({ onDone, onCancel }: { onDone: (team: Mon[], pl
     setError('')
     setSheet(null)
     try {
-      setSheet(await readTeamSheet(file, setBusy))
+      setSheet(await readTeamSheet(file, setBusy, format))
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e))
     } finally {
