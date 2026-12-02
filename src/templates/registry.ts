@@ -36,7 +36,7 @@ import { ArenaGridLayouts, ArenaSpotlightLayouts, ArenaSunsetLayouts } from './t
 import { MosaicLayouts } from './themes/mosaic'
 import { GhostPixelLayouts } from './themes/ghostpixel'
 import { EditorialNightLayouts, EditorialPaperLayouts } from './themes/editorial'
-import { BattleTower, Ghost, Hoenn, Pokedex, PokedexChampion, TradingCard } from './eras/more'
+import { BattleTower, Ghost, Hoenn, Pokedex, PokedexChampion } from './eras/more'
 import { GhostPixel, GhostPixelDense, GhostPixelGlass, GhostPixelGlassTeam, GhostPixelGlassLine } from './eras/ghostpixel'
 import { Glimwood, KantoGameBoy, Route201, Unova } from './eras'
 import { GlimwoodOfficial, SnowpointFull, SnowpointFullGlass, Route217, Route217Glass, AcuityLakefront, AcuityLakefrontGlass, EcruteakBellchime, EcruteakBellchimeGlass, EcruteakTown, EcruteakTownGlass, TinTowerSummit, TinTowerSummitGlass, ScarletBook, VioletBook, Route201Tiles, Route201TilesGlass, Route119, Route119Bridge, Route119BridgeGlass, Route119Glass, Route120, Route120Glass, SpearPillarArt, SpearPillarHall, SpearPillarHallChampion, SpearPillarHallChampionGlass, SpearPillarCutscene, SpearPillarCutsceneGlass, CustomGlass, CustomLight } from './places'
@@ -167,8 +167,8 @@ export const STANDINGS_TEMPLATES: StandingsTemplate[] = [
   ]),
   ...tag('Mosaic', [[MosaicTintSemiShadow, 'topcut'], ...MosaicLayouts]),
   // Mosaic's earlier versions: one retired card, picked with the Version switch.
-  ...retireAll(versions('Mosaic (Old)', [
-    ['Mosaic (Old)', { version: 'mosaicGradient' }, [[MosaicGradient, 'topcut']]],
+  ...retireAll(versions('Mosaic Drafts', [
+    ['Mosaic Drafts', { version: 'mosaicGradient' }, [[MosaicGradient, 'topcut']]],
     ['Mosaic (Squares Gradient)', { version: 'mosaicSquares' }, [[MosaicSquaresGradient, 'topcut']]],
     ['Mosaic (Tinted Glass)', { version: 'mosaicTintGlass' }, [[MosaicTintGlass, 'topcut']]],
     ['Mosaic (Tinted Solid)', { version: 'mosaicTintSolid' }, [[MosaicTintSolid, 'topcut']]],
@@ -204,7 +204,6 @@ export const STANDINGS_TEMPLATES: StandingsTemplate[] = [
     ['Trading Card', { card: 'classic' }, [[TradingCardClassic, 'champion'], [TradingCardClassicPhoto, 'championphoto']]],
     ['Trading Card Modern', { card: 'modern' }, [[TradingCardModern, 'champion'], [TradingCardModernPhoto, 'championphoto']]],
   ]),
-  ...retire('Trading Card (Old)', [[TradingCard, 'champion']]),
   ...tag('Pokédex', [[Pokedex, 'topcut'], [PokedexChampion, 'champion']]),
   // Sinnoh Snow: Lake Acuity (first, the default), Route 217 or Snowpoint City, Solid or Glass panels.
   ...versions('Sinnoh Snow', [
@@ -248,8 +247,11 @@ export const STANDINGS_TEMPLATES: StandingsTemplate[] = [
     ['Violet Book', { book: 'violet' }, [[VioletBook, 'topcut'], ...PLACE_LAYOUTS['Violet Book']]],
   ]),
   ...retire('Terastal', [[TerastalTopCut, 'topcut'], ...TerastalLayouts]),
-  ...tag('Tera Raid Den', [[TeraRaidDenPrism, 'topcut'], ...TeraRaidDenPrismLayouts]),
-  ...retire('Tera Raid Den (Old)', [[TeraRaidDen, 'topcut'], ...TeraRaidDenLayouts]),
+  // Tera Raid Den: the prism-edged den (first, the default) or the earlier, unlit one (Version switch).
+  ...versions('Tera Raid Den', [
+    ['Tera Raid Den', { version: 'denLit' }, [[TeraRaidDenPrism, 'topcut'], ...TeraRaidDenPrismLayouts]],
+    ['Tera Raid Den Unlit', { version: 'denUnlit' }, [[TeraRaidDen, 'topcut'], ...TeraRaidDenLayouts]],
+  ]),
   ...tag('Mega Evolution', [[MegaTopCut, 'topcut'], ...MegaLayouts]),
   ...tag('Dynamax', [[DynamaxTopCut, 'topcut'], ...DynamaxLayouts]),
   ...retire('Dynamax Cloud', [[DynamaxCloud, 'topcut'], ...DynamaxCloudLayouts]),

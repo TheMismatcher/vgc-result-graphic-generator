@@ -194,59 +194,6 @@ export const PokedexChampion: StandingsTemplate = {
   },
 }
 
-/** The champion as a holo trading card: their ace in the art window, their team as the "attacks". */
-export const TradingCard: StandingsTemplate = {
-  kind: 'standings',
-  id: 'era-trading-card',
-  name: 'Champion (Trading Card)',
-  description: 'The winner as a holo trading card: ace Pokémon in the art window, their team listed like attacks.',
-  width: 1080,
-  height: 1350,
-  maxPlayers: 1,
-  Component: ({ data }) => {
-    const { showMegas } = useDisplay()
-    const w = data.players[0]
-    const team = w?.team ?? []
-    const ace = team.find((m) => m.pokemon)
-    return (
-      <div className="dmv tcg" style={{ width: 1080, height: 1350 }}>
-        <div className="tcg-card">
-          <div className="tcg-top">
-            <span className="tcg-stage">{gt('gfx.common.champion')}</span>
-            <FitText className="tcg-name" text={w?.name || gt('gfx.common.player')} max={60} width={640} min={26} weight={900} italic={false} />
-            <span className="tcg-hp">
-              <small>{gt('gfx.eras.rec')}</small>
-              {w?.record || '—'}
-            </span>
-          </div>
-          <div className="tcg-art">
-            <div className="tcg-holo" />
-            {ace && <MonSprite mon={ace} size={540} showTera={data.format.tera} style={{ position: 'relative' }} />}
-            {data.cp && <span className="tcg-cp">{gt('gfx.common.cpEarned', { cp: data.cp(1) })}</span>}
-          </div>
-          <div className="tcg-info">{[data.tournament.name, data.typeLabel, data.dateLabel].filter(Boolean).join('  ·  ')}</div>
-          <div className="tcg-moves">
-            {team.map((m, i) =>
-              m.pokemon ? (
-                <div key={i} className="tcg-move">
-                  <MonSprite mon={m} size={84} showTera={data.format.tera} />
-                  <span className="tcg-move-name">{getPokemon(displayPokemon(m, showMegas))?.name ?? ''}</span>
-                  <span className="tcg-move-item">{getItem(m.item)?.name ?? ''}</span>
-                </div>
-              ) : null,
-            )}
-          </div>
-          <div className="tcg-foot">
-            <span>{w?.social || data.formatLabel}</span>
-            <span className="tcg-star">★</span>
-            <span>{data.playerCount ? gt('gfx.eras.players', { count: data.playerCount }) : ''}</span>
-          </div>
-        </div>
-      </div>
-    )
-  },
-}
-
 /** Ghost (Halloween): Lavender Town dusk, fog, will-o'-wisps and a tower silhouette. */
 export const Ghost: StandingsTemplate = {
   ...base,

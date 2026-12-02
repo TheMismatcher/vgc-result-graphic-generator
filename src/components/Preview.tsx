@@ -468,6 +468,9 @@ const OPTION_LABELS: Record<string, UiKey> = {
   tintower: 'ui.preview.option.tintower',
   scarlet: 'ui.preview.option.scarlet',
   violet: 'ui.preview.option.violet',
+  // Tera Raid Den (Version switch)
+  denLit: 'ui.preview.option.denLit',
+  denUnlit: 'ui.preview.option.denUnlit',
   // Retired styles' earlier versions (Version switch)
   mosaicGradient: 'ui.preview.option.mosaicGradient',
   mosaicSquares: 'ui.preview.option.mosaicSquares',

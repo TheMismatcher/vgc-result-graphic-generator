@@ -254,7 +254,7 @@ const topCut = (id: string, name: string, description: string, cls: string, kind
   ),
 })
 
-export const TeraRaidDen = topCut('fx-tera-raid-den', 'Top Cut (Tera Raid Den Old)', 'The crystal cave of a Tera Raid: faceted walls reflecting the winner’s Pokémon, rainbow light across the floor; the winner’s team Terastallized.', 'pl-tprism pl-tden', 'tera', TeraDen)
+export const TeraRaidDen = topCut('fx-tera-raid-den', 'Top Cut (Tera Raid Den Unlit)', 'The crystal cave of a Tera Raid: faceted walls reflecting the winner’s Pokémon, rainbow light across the floor; the winner’s team Terastallized.', 'pl-tprism pl-tden', 'tera', TeraDen)
 const TeraDenPrism = (b: Bg) => <TeraDen {...b} prism />
 export const TeraRaidDenPrism = topCut('fx-tera-raid-den-prism', 'Top Cut (Tera Raid Den)', 'The Tera Raid den with the Stellar prism worked through it: rainbow-edged crystal, prism glints and a prism-ringed platform; every panel edged in prism.', 'pl-tprism pl-tden pl-tdenprism', 'tera', TeraDenPrism)
 export const DynamaxCloud = topCut('fx-dynamax-cloud', 'Top Cut (Dynamax Cloud)', 'The red Dynamax storm cloud; the winner’s team Dynamaxed with red aura, everyone else rimmed in red energy.', 'pl-dcloud', 'dyna', DynaStorm)
@@ -290,13 +290,13 @@ const layouts = (id: string, style: string, cls: string, kind: FxKind, Back: Com
   ]
 }
 
-export const TeraRaidDenLayouts = layouts('fx-tera-raid-den', 'Tera Raid Den (Old)', 'pl-tprism pl-tden', 'tera', TeraDen)
+export const TeraRaidDenLayouts = layouts('fx-tera-raid-den', 'Tera Raid Den Unlit', 'pl-tprism pl-tden', 'tera', TeraDen)
 export const TeraRaidDenPrismLayouts = layouts('fx-tera-raid-den-prism', 'Tera Raid Den', 'pl-tprism pl-tden pl-tdenprism', 'tera', TeraDenPrism)
 export const DynamaxCloudLayouts = layouts('fx-dynamax-cloud', 'Dynamax Cloud', 'pl-dcloud', 'dyna', DynaStorm)
 
 /** Usage / Replay / Team Battle backgrounds + class (the Pokémon look is added in the registry). */
 export const FX_SIDE_THEMES: (SideTheme & { fx: FxKind })[] = [
-  { id: 'fx-tera-raid-den', style: 'Tera Raid Den (Old)', className: 'theme-place pl-tprism pl-tden', fx: 'tera', Wall: ({ seed, width, height }) => <TeraDen seed={seed} width={width} height={height} /> },
+  { id: 'fx-tera-raid-den', style: 'Tera Raid Den Unlit', className: 'theme-place pl-tprism pl-tden', fx: 'tera', Wall: ({ seed, width, height }) => <TeraDen seed={seed} width={width} height={height} /> },
   { id: 'fx-tera-raid-den-prism', style: 'Tera Raid Den', className: 'theme-place pl-tprism pl-tden pl-tdenprism', fx: 'tera', Wall: ({ seed, width, height }) => <TeraDen seed={seed} width={width} height={height} prism /> },
   { id: 'fx-dynamax-cloud', style: 'Dynamax Cloud', className: 'theme-place pl-dcloud', fx: 'dyna', Wall: ({ seed, width, height }) => <DynaStorm seed={seed} width={width} height={height} /> },
 ]
