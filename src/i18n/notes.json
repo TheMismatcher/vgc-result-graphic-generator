@@ -1,5 +1,6 @@
 {
   "ui.branding.colorPicker": "Screen-reader label for the color swatch. {color} is one of the three color names above it.",
+  "ui.branding.randomizeColors": "Button beside 'Reset colors' on the brand editor: picks a new random main, second and highlight color.",
   "ui.branding.colorHex": "Screen-reader label for the hex code box. {color} is one of the three color names.",
   "ui.branding.deleteConfirm": "{name} is the user's brand name; {builtIn} is the built-in brand (DMV VGC).",
   "ui.branding.namePlaceholder": "Example only; the brand name itself is not translated.",

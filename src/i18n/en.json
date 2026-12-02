@@ -39,6 +39,7 @@
   "ui.branding.color.highlightHint": "1st place, tags, winner banner (keep it light)",
   "ui.branding.colorPicker": "{color} picker",
   "ui.branding.colorHex": "{color} hex code",
+  "ui.branding.randomizeColors": "Randomize colors",
   "ui.branding.resetColors": "Reset colors",
   "ui.branding.duplicate": "Duplicate",
   "ui.branding.exportOne": "Export this brand",

@@ -172,6 +172,7 @@ export function BrandingPage({ state, setState }: { state: AppState; setState: (
             </div>
 
             <div className="flex flex-wrap gap-2 border-t border-slate-100 pt-3">
+              <Button variant="ghost" onClick={() => set({ colors: randomColors() })}>{t('ui.branding.randomizeColors')}</Button>
               <Button variant="ghost" onClick={() => set({ colors: defaultBrandSettings().colors })}>{t('ui.branding.resetColors')}</Button>
               {current && (
                 <>
@@ -258,4 +259,43 @@ function HexInput({ label, value, onChange }: { label: string; value: string; on
       className={`w-full min-w-0 border-0 bg-transparent font-mono text-sm outline-none ${editing && !parseHex(draft) ? 'text-red-600' : 'text-slate-700'}`}
     />
   )
+}
+
+/** A random palette that follows the color hints: a strong main color, a second color that sits
+ *  apart from it (dark or mid), and a light, bright highlight. */
+function randomColors(): BrandSettings['colors'] {
+  const r = (min: number, max: number) => min + Math.random() * (max - min)
+  const pick = <T,>(xs: T[]) => xs[Math.floor(Math.random() * xs.length)]
+  const hsl = (h: number, s: number, l: number) => {
+    h = ((h % 360) + 360) % 360
+    s /= 100
+    l /= 100
+    const f = (n: number) => {
+      const k = (n + h / 30) % 12
+      const v = l - s * Math.min(l, 1 - l) * Math.max(-1, Math.min(k - 3, 9 - k, 1))
+      return Math.round(v * 255).toString(16).padStart(2, '0')
+    }
+    return `#${f(0)}${f(8)}${f(4)}`
+  }
+  // Relative luminance (WCAG), to keep white text readable on main and the highlight light.
+  const lum = (hex: string) => {
+    const [R, G, B] = [1, 3, 5].map((i) => {
+      const c = parseInt(hex.slice(i, i + 2), 16) / 255
+      return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+    })
+    return 0.2126 * R + 0.7152 * G + 0.0722 * B
+  }
+  for (;;) {
+    let h = r(0, 360)
+    if (h > 45 && h < 80) h += 60 // yellow-olive mains come out muddy
+    const second = h + pick([r(150, 210), r(-150, -100), r(100, 150), r(30, 60), r(-60, -30)])
+    const dark = Math.random() < 0.5
+    const hi = pick([r(40, 60), r(170, 195), h + r(-20, 20), second + r(-20, 20)])
+    const colors = {
+      main: hsl(h, r(65, 85), r(36, 46)),
+      second: dark ? hsl(second, r(45, 70), r(18, 28)) : hsl(second, r(60, 85), r(50, 62)),
+      highlight: hsl(hi, r(85, 100), r(66, 82)),
+    }
+    if (lum(colors.main) <= 0.2 && lum(colors.highlight) >= 0.45) return colors
+  }
 }
