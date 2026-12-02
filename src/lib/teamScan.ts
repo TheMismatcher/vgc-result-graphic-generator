@@ -11,6 +11,7 @@
 import { ITEMS, getItem, resolvePokemon, sprites } from '../data/dex'
 import { asset } from '../brand'
 import { t } from '../i18n'
+import { loadLegalIds } from './legal'
 
 export interface ScannedMon {
   nickname: string
@@ -187,7 +188,7 @@ const ITEM_NAMES = ITEMS.map((i) => i.name)
 const itemIdByName = new Map(ITEMS.map((i) => [i.name, i.id]))
 
 /** Text-based candidates, best first. `base` is the evidence score; `tie` only breaks ties. */
-function candidates(data: ScanData, nickname: string, ability: string, itemId: string, moves: string[]) {
+function candidates(data: ScanData, legal: Set<string>, nickname: string, ability: string, itemId: string, moves: string[]) {
   const abilityIdx = ability ? data.abilities.indexOf(ability) : -1
   const moveIdx = moves.map((m) => data.moves.indexOf(m)).filter((i) => i >= 0)
   // A Mega Stone names its Pokémon outright (e.g. Raichunite Y → Raichu).
@@ -201,6 +202,8 @@ function candidates(data: ScanData, nickname: string, ability: string, itemId: s
     for (const m of moveIdx) score += learnSet.has(m) ? 1.5 : -3
     if (megaFor.size) score += megaFor.has(key(name)) ? 12 : -12
     if (nickSpecies && resolvePokemon(name) === nickSpecies) score += 6
+    // Not in Champions for this regulation set (e.g. Groudon for a Drought Torkoal).
+    if (legal.size && !legal.has(key(name))) score -= 3
     const tie = fullyEvolved * 0.8 + bst / 1000 // tournament Pokémon are usually fully evolved
     return { id: resolvePokemon(name), base: score, tie, fullyEvolved }
   })
@@ -284,8 +287,8 @@ export const GENDERED: Record<string, [male: string, female: string]> = {
   oinkologne: ['oinkologne-male', 'oinkologne-female'],
 }
 
-async function identify(source: HTMLCanvasElement, card: Box, data: ScanData, nickname: string, ability: string, itemId: string, moves: string[]) {
-  const { list, strongEvidence } = candidates(data, nickname, ability, itemId, moves)
+async function identify(source: HTMLCanvasElement, card: Box, data: ScanData, legal: Set<string>, nickname: string, ability: string, itemId: string, moves: string[]) {
+  const { list, strongEvidence } = candidates(data, legal, nickname, ability, itemId, moves)
   // Compare the card's sprite with the artwork of the top text candidates.
   const top = list.slice(0, 6)
   const icon = iconHistogram(source, card)
@@ -316,7 +319,7 @@ async function identify(source: HTMLCanvasElement, card: Box, data: ScanData, ni
 
 // ---------- Putting it together ----------
 
-export async function scanTeamScreenshot(file: File, onProgress?: (msg: string) => void): Promise<ScannedMon[]> {
+export async function scanTeamScreenshot(file: File, onProgress?: (msg: string) => void, format?: string): Promise<ScannedMon[]> {
   if (!file.type.startsWith('image/')) throw new Error(t('ui.import.notImage'))
   onProgress?.(t('ui.import.screenshot.reading'))
   const bitmap = await createImageBitmap(file)
@@ -332,7 +335,7 @@ export async function scanTeamScreenshot(file: File, onProgress?: (msg: string) 
   }
 
   onProgress?.(t('ui.import.ocrLoading'))
-  const [{ createWorker, PSM }, data] = await Promise.all([import('tesseract.js'), loadScanData()])
+  const [{ createWorker, PSM }, data, legal] = await Promise.all([import('tesseract.js'), loadScanData(), loadLegalIds(format)])
   const worker = await createWorker('eng')
   await worker.setParameters({ tessedit_pageseg_mode: PSM.SINGLE_LINE })
   try {
@@ -349,7 +352,7 @@ export async function scanTeamScreenshot(file: File, onProgress?: (msg: string) 
         if (m) moves.push(m)
       }
       const item = itemIdByName.get(itemName) ?? ''
-      results.push({ nickname, ability, item, moves, ...(await identify(canvas, card, data, nickname, ability, item, moves)) })
+      results.push({ nickname, ability, item, moves, ...(await identify(canvas, card, data, legal.species, nickname, ability, item, moves)) })
     }
     // The Stats screen has the same cards but no abilities, items, or moves to read.
     const readable = results.reduce((n, r) => n + r.moves.length + (r.ability ? 1 : 0) + (r.item ? 1 : 0), 0)

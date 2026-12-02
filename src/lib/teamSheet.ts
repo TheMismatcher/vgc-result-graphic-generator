@@ -21,6 +21,7 @@ import { resolveRk9Species } from './rk9'
 import { GENDERED, distance, key, loadScanData, type ScanData } from './teamScan'
 import { crop, enhance, ocr, removeRules, straighten, type Word, type Worker } from './standingsScan'
 import { t } from '../i18n'
+import { isChampionsFormat, loadLegalIds } from './legal'
 
 export interface SheetMon {
   written: string // the Pokémon row as read, for reference
@@ -111,12 +112,13 @@ const COMMON_ITEMS = new Set(['Sitrus Berry', 'Leftovers', 'Focus Sash', 'Life O
   'Ability Shield', 'Adrenaline Orb', 'Big Root', 'Binding Band', 'Grip Claw', 'Custap Berry', 'Salac Berry', 'Liechi Berry',
   'Petaya Berry', 'Aguav Berry', 'Figy Berry', 'Iapapa Berry', 'Mago Berry', 'Wiki Berry', 'Leppa Berry', 'Kee Berry', 'Maranga Berry'])
 // How often each Pokémon / item shows up on real Champions teams (public/data/usage.json), 0-1.
-let usage: { species: Record<string, number>; items: Record<string, number>; held: Record<string, Record<string, number>> } = { species: {}, items: {}, held: {} }
+interface Usage { species: Record<string, number>; items: Record<string, number>; held: Record<string, Record<string, number>> }
+const NO_USAGE: Usage = { species: {}, items: {}, held: {} }
 const usageShare = (table: Record<string, number>, id: string) => {
   const top = Math.max(1, ...Object.values(table))
   return Math.log1p(table[id] ?? 0) / Math.log1p(top)
 }
-const commonBonus = (name: string) => Math.max(COMMON_ITEMS.has(name) ? 0.03 : 0, 0.05 * usageShare(usage.items, key(name)))
+const commonBonus = (usage: Usage, name: string) => Math.max(COMMON_ITEMS.has(name) ? 0.03 : 0, 0.05 * usageShare(usage.items, key(name)))
 const itemIdByName = new Map(ITEMS.map((i) => [i.name, i.id]))
 const NATURES = ['Hardy', 'Lonely', 'Brave', 'Adamant', 'Naughty', 'Bold', 'Docile', 'Relaxed', 'Impish', 'Lax', 'Timid', 'Hasty', 'Serious', 'Jolly', 'Naive', 'Modest', 'Mild', 'Quiet', 'Bashful', 'Rash', 'Calm', 'Gentle', 'Sassy', 'Careful', 'Quirky']
 
@@ -132,40 +134,41 @@ interface Candidate {
   sid: string // Showdown id
 }
 
-// Pokémon available in Pokémon Champions (Showdown's champions mod formats-data: every species
-// without isNonstandard). Sheets are for Champions events, so these are much more likely; others
-// stay possible for older formats. Refresh when new Pokémon are added to the game.
-interface Legal { species: Set<string>; items: string[] } // Showdown ids / item names
-let legalList: Promise<Legal> | null = null
-const loadLegal = () =>
-  (legalList ??= fetch(asset('data/usage.json'))
+// Pokémon and items legal for the event's format (src/lib/legal.ts), and how popular each is on
+// Champions teams. Champions sets only: Custom and Scarlet/Violet formats allow everything equally.
+interface Legal { reg: string; species: Set<string>; items: string[]; usage: Usage } // Showdown ids / item names
+let usageLoad: Promise<Usage> | null = null
+const loadUsage = () =>
+  (usageLoad ??= fetch(asset('data/usage.json'))
     .then((r) => r.json())
-    .then((d) => { usage = { species: d.species ?? {}, items: d.items ?? {}, held: d.held ?? {} } })
-    .catch(() => {})
-    .then(() => fetch(asset('data/champions-legal.json')))
-    .then((r) => r.json())
-    .then((d: { species: string[]; items: string[] }) => {
-      const items = new Set(d.items)
-      return { species: new Set(d.species), items: ITEMS.filter((i) => items.has(key(i.name))).map((i) => i.name) }
-    })
-    .catch(() => ({ species: new Set<string>(), items: ITEM_NAMES })))
+    .then((d): Usage => ({ species: d.species ?? {}, items: d.items ?? {}, held: d.held ?? {} }))
+    .catch(() => NO_USAGE))
+const loadLegal = async (format?: string): Promise<Legal> => {
+  if (format && !isChampionsFormat(format)) return { reg: 'none', species: new Set(), items: ITEM_NAMES, usage: NO_USAGE }
+  const [usage, l] = await Promise.all([loadUsage(), loadLegalIds(format)])
+  return { reg: l.reg, species: l.species, items: l.items.size ? ITEMS.filter((i) => l.items.has(key(i.name))).map((i) => i.name) : ITEM_NAMES, usage }
+}
 
 const REGIONAL_WORD: Record<string, string> = { Alolan: 'Alola', Galarian: 'Galar', Hisuian: 'Hisui', Paldean: 'Paldea' }
 
-let holders: Map<number, number> | null = null
+const holdersByList = new WeakMap<Candidate[], Map<number, number>>()
 /** How many Champions Pokémon have each ability. */
 function abilityHolders(cands: Candidate[]) {
+  let holders = holdersByList.get(cands)
   if (holders) return holders
   holders = new Map()
   for (const c of cands) if (c.legal) for (const a of c.abilities) holders.set(a, (holders.get(a) ?? 0) + 1)
+  holdersByList.set(cands, holders)
   return holders
 }
 
-let candidateList: Candidate[] | null = null
-function candidatesFrom(data: ScanData, legal: Set<string>): Candidate[] {
-  if (candidateList) return candidateList
+const candidateLists = new Map<string, Candidate[]>() // by Legal.reg
+function candidatesFrom(data: ScanData, legal: Legal): Candidate[] {
+  const cached = candidateLists.get(legal.reg)
+  if (cached) return cached
   const seen = new Set<string>()
-  candidateList = []
+  const candidateList: Candidate[] = []
+  candidateLists.set(legal.reg, candidateList)
   for (const [name, abilities, , learn, fullyEvolved, bst] of data.species) {
     const id = resolvePokemon(name)
     // A Mega is written as its base Pokémon plus the stone, so Megas aren't candidates.
@@ -185,7 +188,7 @@ function candidatesFrom(data: ScanData, legal: Set<string>): Candidate[] {
       if (/-male$/.test(id)) aliases.add(`${p.species} Male`).add(`${p.species} M`)
       if (/-female$/.test(id)) aliases.add(`${p.species} Female`).add(`${p.species} F`)
     }
-    candidateList.push({ id, aliases: [...aliases], abilities, learn: new Set(learn), fullyEvolved, bst, legal: !legal.size || legal.has(key(name)), popular: usageShare(usage.species, key(name)), sid: key(name) })
+    candidateList.push({ id, aliases: [...aliases], abilities, learn: new Set(learn), fullyEvolved, bst, legal: !legal.species.size || legal.species.has(key(name)), popular: usageShare(legal.usage.species, key(name)), sid: key(name) })
   }
   return candidateList
 }
@@ -238,6 +241,7 @@ const STONES = ITEMS.filter((i) => i.mega?.length)
 
 function identify(data: ScanData, legal: Legal, box: Box): SheetMon {
   const [pokemonRow = '', secondRow = '', abilityRow = '', itemRow = '', ...moveRows] = box
+  const bonus = (name: string) => commonBonus(legal.usage, name)
   // Players sometimes write the ability and the nature in each other's rows. Only then (the
   // nature row doesn't read as a nature but does as an ability, better than the ability row)
   // swap them.
@@ -246,7 +250,7 @@ function identify(data: ScanData, legal: Legal, box: Box): SheetMon {
   const traitRows = swapped ? secondRow : abilityRow
   const nature = best(swapped ? abilityRow : secondRow, NATURES, 0.7)?.name ?? ''
   // Items from the Champions item list; anything else only when written out clearly.
-  const itemMatch = best(itemRow, legal.items, 0.66, commonBonus) ?? best(itemRow, ITEM_NAMES, 0.9)
+  const itemMatch = best(itemRow, legal.items, 0.66, bonus) ?? best(itemRow, ITEM_NAMES, 0.9)
   let item = itemMatch ? itemIdByName.get(itemMatch.name) ?? '' : ''
 
   // "Mega Raichu Y" is written as Raichu holding its stone.
@@ -286,7 +290,7 @@ function identify(data: ScanData, legal: Legal, box: Box): SheetMon {
     }
   const stoneTop = Math.max(0, ...stoneHits.values())
 
-  const cands = candidatesFrom(data, legal.species)
+  const cands = candidatesFrom(data, legal)
   // An ability few Pokémon have (Drizzle, Good as Gold, Emergency Exit) all but names the Pokémon.
   const rarity = (i: number) => { const n = abilityHolders(cands).get(i) ?? 0; return n <= 2 ? 2 : n <= 5 ? 1.5 : 1 }
   const topAbility = [...abilityHits].reduce((a, b) => (b[1] > a[1] ? b : a), [-1, 0])[0]
@@ -374,17 +378,17 @@ function identify(data: ScanData, legal: Legal, box: Box): SheetMon {
     const stones = STONES.filter((i) => i.mega!.some(([from]) => resolvePokemon(from) === top.id)).map((i) => i.name)
     const stone = best(itemRow, stones, 0.45)
     if (stone && stone.score >= (itemMatch?.score ?? 0) - 0.1) item = itemIdByName.get(stone.name) ?? ''
-    else if (!item) item = itemIdByName.get(best(itemRow, legal.items, 0.62, commonBonus)?.name ?? '') ?? ''
+    else if (!item) item = itemIdByName.get(best(itemRow, legal.items, 0.62, bonus)?.name ?? '') ?? ''
   }
 
   const alternatives = scored.filter((s) => s.id !== pokemon && s.score > -10).slice(0, 3).map((s) => s.id)
   // An unclear item read, now that the Pokémon is known: lean on what that Pokémon actually holds
   // on real teams ("SY 4ras Berry" on Incineroar: Sitrus). Only rough reads; a clear one stands.
-  const held = pokemon ? usage.held[top.sid] ?? {} : {}
+  const held = pokemon ? legal.usage.held[top.sid] ?? {} : {}
   const heldTotal = Object.values(held).reduce((a, b) => a + b, 0)
   const curSim = item ? simAny(itemRow, getItem(item)?.name ?? '') : 0
   if (heldTotal >= 3 && readings(itemRow).length && curSim < 0.8) {
-    const rank = (n: string) => simAny(itemRow, n) + commonBonus(n) + (0.15 * (held[key(n)] ?? 0)) / heldTotal
+    const rank = (n: string) => simAny(itemRow, n) + bonus(n) + (0.15 * (held[key(n)] ?? 0)) / heldTotal
     let pickName = '', pickRank = item ? rank(getItem(item)?.name ?? '') : 0
     for (const n of legal.items) {
       if (simAny(itemRow, n) < 0.45) continue
@@ -402,7 +406,7 @@ function identify(data: ScanData, legal: Legal, box: Box): SheetMon {
   }
   if (pokemon && item && !stoneFits(getItem(item)?.name ?? '')) {
     const held2 = (n: string) => (heldTotal >= 3 ? (0.15 * (held[key(n)] ?? 0)) / heldTotal : 0)
-    const pick = best(itemRow, legal.items.filter(stoneFits), 0.6, (n) => commonBonus(n) + held2(n))
+    const pick = best(itemRow, legal.items.filter(stoneFits), 0.6, (n) => bonus(n) + held2(n))
     item = pick ? itemIdByName.get(pick.name) ?? '' : ''
   }
 
@@ -1140,11 +1144,11 @@ const blankMon = (): SheetMon => ({ written: '', ability: '', item: '', itemWrit
  * sheets scanned or exported together), skipping a page that repeats the one before it (each
  * player's form has a staff page and an opponents page with the same team).
  */
-export async function readTeamSheets(file: File, onProgress?: (msg: string) => void): Promise<TeamSheet[]> {
+export async function readTeamSheets(file: File, onProgress?: (msg: string) => void, format?: string): Promise<TeamSheet[]> {
   const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name)
   const isImage = file.type.startsWith('image/') || /\.(heic|heif)$/i.test(file.name)
   if (!isPdf && !isImage) throw new Error(t('ui.import.teamSheet.usePhoto'))
-  const [data, legal] = await Promise.all([loadScanData(), loadLegal()])
+  const [data, legal] = await Promise.all([loadScanData(), loadLegal(format)])
   const finish = async (raw: RawSheet, exact: boolean): Promise<TeamSheet> => {
     raw = await addForeign(raw)
     const mons = raw.boxes.slice(0, 6).map((b) => identify(data, legal, b))
@@ -1209,8 +1213,8 @@ export function plausibleName(raw: string): string {
 }
 
 /** The first team list in a file. */
-export async function readTeamSheet(file: File, onProgress?: (msg: string) => void): Promise<TeamSheet> {
-  return (await readTeamSheets(file, onProgress))[0]
+export async function readTeamSheet(file: File, onProgress?: (msg: string) => void, format?: string): Promise<TeamSheet> {
+  return (await readTeamSheets(file, onProgress, format))[0]
 }
 
 /**
@@ -1232,6 +1236,6 @@ export function playerNameMatch(written: string, player: string): number {
 }
 
 /** For tests: identify one box of written rows. */
-export async function identifyRows(rows: string[]) {
-  return identify(await loadScanData(), await loadLegal(), rows)
+export async function identifyRows(rows: string[], format?: string) {
+  return identify(await loadScanData(), await loadLegal(format), rows)
 }

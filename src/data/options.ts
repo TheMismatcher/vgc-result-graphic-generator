@@ -2,6 +2,7 @@ import type { Format } from '../types'
 import { gt, t, type GfxKey, type UiKey } from '../i18n'
 
 export const FORMATS: Format[] = [
+  { name: 'VGC 2026 - Regulation M-D', tera: false, items: true },
   { name: 'VGC 2026 - Regulation M-C', tera: false, items: true },
   { name: 'VGC 2026 - Regulation M-B', tera: false, items: true },
   { name: 'VGC 2026 - Regulation M-A', tera: false, items: true },
@@ -48,6 +49,7 @@ export const TERA_TYPES: { id: string; name: string; color: string }[] = [
 
 // `name` is also the id (saved in files, matched by the imports); what people see comes from the catalog (term.format.*).
 const FORMAT_KEYS: Record<string, UiKey & GfxKey> = {
+  'VGC 2026 - Regulation M-D': 'term.format.reg2026MD',
   'VGC 2026 - Regulation M-C': 'term.format.reg2026MC',
   'VGC 2026 - Regulation M-B': 'term.format.reg2026MB',
   'VGC 2026 - Regulation M-A': 'term.format.reg2026MA',

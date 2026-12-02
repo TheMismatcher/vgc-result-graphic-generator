@@ -185,6 +185,7 @@ export function StandingsPage({
               {bulkSheets ? (
                 <BulkTeamSheetImport
                   players={state.players}
+                  format={event.format.name}
                   onApply={(players) => { setState((s) => ({ ...s, players })); setBulkSheets(false) }}
                   onCancel={() => setBulkSheets(false)}
                 />

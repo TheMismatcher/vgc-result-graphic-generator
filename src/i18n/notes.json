@@ -476,6 +476,7 @@
   "gfx.teamBattle.finalScore": "Ghost Pixels style battle-message line.",
   "gfx.comicRef.vs": "Between the two sides on a comic poster; printed in capitals.",
   "gfx.comicRef.win": "Comic poster tab for a win. Must fit a narrow tab: max 6 characters.",
+  "term.format.reg2026MD": "Official name of a VGC battle format (a season and its ruleset). Shown in the format dropdown and on graphics.",
   "gfx.comicRef.final": "Comic poster tab for a loss. Must fit a narrow tab: max 6 characters.",
   "gfx.day2.record": "Shown when the player has no record entered; a label for the record bar.",
   "gfx.day2.recordN": "Record bar when the record is a number like 7-2; {record} is that record.",

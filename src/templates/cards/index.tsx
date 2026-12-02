@@ -221,7 +221,7 @@ function Modern({ data, photo, role = 'champion' }: { data: StandingsData; photo
     format: data.formatLabel ? gt('gfx.tradingCard.flavorFormat', { format: data.formatLabel }) : '',
     cp: cp ? gt('gfx.tradingCard.flavorCpModern', { cp }) : '',
   })
-  const reg = /Regulation\s+([A-Z])/i.exec(data.formatLabel)?.[1]?.toUpperCase() ?? 'G'
+  const reg = /Regulation\s+([A-Z](?:-[A-Z])?)\b/i.exec(data.formatLabel)?.[1]?.toUpperCase() ?? 'G'
   return (
     <div className="dmv tcard tc-modern" style={{ width: W, height: H }}>
       <div className={`tc-card en-${c.energy}`}>

@@ -95,10 +95,11 @@ export function PlayerEditor({
             <TeamImport onDone={(team) => { set('team', team); setShowImport('') }} onCancel={() => setShowImport('')} />
           )}
           {showImport === 'screenshot' && (
-            <ScreenshotImport onDone={(team) => { set('team', team); setShowImport('') }} onCancel={() => setShowImport('')} />
+            <ScreenshotImport format={format.name} onDone={(team) => { set('team', team); setShowImport('') }} onCancel={() => setShowImport('')} />
           )}
           {showImport === 'sheet' && (
             <TeamSheetImport
+              format={format.name}
               onDone={(team, name) => { onChange({ ...player, team, name: player.name || name }); setShowImport('') }}
               onCancel={() => setShowImport('')}
             />
