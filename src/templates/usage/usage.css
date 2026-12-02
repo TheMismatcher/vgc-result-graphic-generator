@@ -113,3 +113,10 @@
   font-size: 22px;
   font-weight: 900;
 }
+/* Copy of the label over the filled part (see index.tsx). Hidden unless a style recolours it
+   (drawn twice in the same colour, edges and shadows would come out heavier). */
+.us-bar span.us-on-fill {
+  display: none;
+  position: absolute;
+  inset: 0;
+}

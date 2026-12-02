@@ -262,6 +262,12 @@
   color: var(--fg);
   text-shadow: none;
 }
+/* Night fills the bar with the highlight colour and its label is near-white, so over the fill the
+   label takes whichever of black or white reads on the highlight (white highlight: DMV VGC Invitational). */
+.themed.theme-editorial.ed-night .us-bar span.us-on-fill {
+  display: block;
+  color: var(--brand-yellow-ink, #141414);
+}
 .themed.theme-editorial .vs-banner,
 .themed.theme-editorial .tb-banner {
   border: 0;

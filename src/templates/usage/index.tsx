@@ -58,6 +58,9 @@ export const makeUsage = (theme?: SideTheme, loud = false): UsageTemplate => ({
             <div className="us-bar">
               <div className="us-fill" style={{ width: `${Math.min(100, e.percent)}%` }} />
               <span>{e.percent}%</span>
+              {/* The same label again, cut to the filled part, so a style can give the part over the fill
+                  its own colour (it matches the label unless the style's CSS says otherwise). */}
+              <span className="us-on-fill" aria-hidden style={{ clipPath: `inset(0 ${100 - Math.min(100, e.percent)}% 0 0)` }}>{e.percent}%</span>
             </div>
           </div>
         ))}
