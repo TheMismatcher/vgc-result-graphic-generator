@@ -12,12 +12,17 @@ export function CoresPage({ state, setState }: { state: AppState; setState: (fn:
 	const { entries, totalTeams, countTop } = state.cores
 	const setCores = (patch: Partial<AppState['cores']>) => setState((s) => ({ ...s, cores: { ...s.cores, ...patch } }))
 	const total = Number(totalTeams) || 0
-
+	const coreCountSelections = [{label: 'Three', value: 3}, {label: 'Two', value: 2}]
 	const calculate = () => {
 		const teams = state.players.slice(0, Number(countTop) || state.players.length).filter((p) => p.team.some((m) => m.pokemon)).map(x => x.team.map(n => n.pokemon))
-		const entries = findMostCommonSubCombo(teams, 2);
-		setCores({ entries: entries, totalTeams: teams.length });
+		const entries = findMostCommonSubCombo(teams, state.cores.coreCountSelection);
+		setCores({ entries: entries, totalTeams: teams.length, coreCountSelection: state.cores.coreCountSelection });
 		return entries;
+	}
+
+
+	const setCoreCountSelection = (value: number) => {
+		setCores({ coreCountSelection: value });
 	}
 
 	const sorted = entries.filter((e) => e.pokemon).slice().sort((a, b) => b.count - a.count)
@@ -66,10 +71,22 @@ export function CoresPage({ state, setState }: { state: AppState; setState: (fn:
 						{t('ui.usage.calcIntro', { count: state.players.length })}
 					</p>
 					<div className="flex flex-wrap items-end gap-2">
-						<Field label={t('ui.usage.countTop')} className="w-32">
-							<Input type="number" min={1} placeholder={t('ui.usage.countTopPlaceholder')} value={countTop} onChange={(e) => setCores({ countTop: e.target.value === '' ? '' : Number(e.target.value) })} />
-						</Field>
-						<Button variant="primary" onClick={calculate}>{t('ui.usage.calcButton')}</Button>
+						<div className="flex overflow-hidden rounded-lg border border-slate-300" role="radiogroup" aria-label="Number of pokemon per core">
+							{coreCountSelections.map(({label, value}) => (
+								<button
+									key={value}
+									type="button"
+									role="radio"
+									aria-checked={state.cores.coreCountSelection === value}
+									onClick={() => setCoreCountSelection(value)}
+									className={`px-3 py-1 font-semibold ${state.cores.coreCountSelection === value ? 'bg-[#b3121b] text-white' : 'bg-white text-slate-700 hover:bg-slate-50'}`}
+								>
+									{label} Pokemon Cores
+								</button>
+							))}
+						</div>
+
+						<Button variant="primary" onClick={calculate}>{t('ui.cores.calcButton')}</Button>
 					</div>
 				</Card>
 			</div>

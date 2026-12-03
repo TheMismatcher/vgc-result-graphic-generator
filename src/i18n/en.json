@@ -403,6 +403,8 @@
   "ui.usage.countLabel": "Count",
   "ui.usage.addPokemon": "+ Add Pokémon",
 
+  "ui.cores.calcButton": "Calculate cores",
+
   "ui.replay.heading": "Showdown replay",
   "ui.replay.intro": "Paste a replay link. For a best-of-3, paste the <b>last game of the set</b> (Game 2 or 3): it has the final record, so the earlier games aren’t needed. An earlier game only gives the score up to that point.",
   "ui.replay.linkPlaceholder": "https://replay.pokemonshowdown.com/gen9championsvgc2026regmcbo3-…",

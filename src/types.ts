@@ -139,7 +139,7 @@ export interface AppState {
   players: Player[] // ordered by placing: index 0 = 1st place
   bracket: Bracket
   usage: { entries: UsageEntry[]; totalTeams: number | ''; countTop: number | '' }
-  cores: { entries: CoreEntry[]; totalTeams: number | ''; countTop: number | '' }
+  cores: { entries: CoreEntry[]; totalTeams: number | ''; countTop: number | ''; coreCountSelection: number | 3}
   match: Match
   day2: Day2
   teamBattle: TeamBattle
