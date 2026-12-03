@@ -21,6 +21,9 @@ each tool.
   from the games (`scripts/home-missingno.json`: pret/pokered for the Ghost and fossils, Bulbagarden Archives
   for the glitch blocks); `npm run home:missingno` writes them to `missingno.svg`, one path per Game Boy shade,
   coloured by the page. Drawn only at 1x/2x/3x so pixels stay square. Font: Press Start 2P (`fonts/`).
+  The way in from the home page: on each visit one random wall tile there is a MissingNo. form linking to
+  `/missingno` (no such page, so the 404 shows). Any tile with even a sliver not under a card: the rest shows
+  through the card like the other tiles, and the link covers only the free part. `placeEgg()` in `index.html`.
 - **`site.js`**, shared by all three pages: the text helpers (`t()`, language, `?ids`) and the tile wall (`MONS`, `SEED`,
   `drawWall()`).
 

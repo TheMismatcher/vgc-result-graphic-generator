@@ -63,6 +63,14 @@
   .tile { position: absolute; padding: 7px; border-radius: 16px; background: rgba(255, 255, 255, .9); }
   /* The Pokémon: its outline from wall.svg, in the tile's tint (the colour) at 55%. */
   .tile svg { display: block; width: 100%; height: 100%; fill: currentColor; fill-opacity: .55; }
+  /* The hidden MissingNo.: one wall tile per visit shows a MissingNo. form (square pixels: the 56 px sprite at 1x
+     or 2x), and a see-through link over the part of it no card covers opens the 404 page. */
+  .tile.egg { display: flex; align-items: center; justify-content: center; padding: 0; transition: transform .15s;
+    --s1: color-mix(in srgb, currentColor 22%, #fff); --s2: color-mix(in srgb, currentColor 50%, #fff); --s3: color-mix(in srgb, currentColor 85%, #fff); }
+  .tile.egg svg { flex: none; fill-opacity: 1; shape-rendering: crispEdges; }
+  .tile.egg.hover { transform: scale(1.06); }
+  .wall-egg { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 2; }
+  .wall-egg a { position: absolute; pointer-events: auto; }
 
   .page { position: relative; z-index: 1; min-height: 100vh; display: flex; flex-direction: column; }
 
@@ -199,11 +207,12 @@
     .plate { padding: 20px 22px 18px; }
     .tagline { font-size: 13px; }
   }
-  @media (prefers-reduced-motion: reduce) { .card, .go::after { transition: none; } a.card:hover { transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .card, .go::after, .tile.egg { transition: none; } a.card:hover, .tile.egg.hover { transform: none; } }
 </style>
 </head>
 <body>
 <div class="wall" id="wall" aria-hidden="true"></div>
+<div class="wall-egg" id="wallEgg" aria-hidden="true"></div>
 
 <div class="page">
   <header class="hero">
@@ -380,9 +389,63 @@ function relayout() {
   const w = document.documentElement.clientWidth
   if (w !== lastW) { lastW = w; fitNames() }
   drawWall()
+  placeEgg()
 }
 new ResizeObserver(relayout).observe(document.body)
-document.fonts.ready.then(() => { fitNames(); drawWall() })
+document.fonts.ready.then(() => { fitNames(); drawWall(); placeEgg() })
+
+// ---------- The hidden MissingNo. ----------
+// Each visit, one random wall tile becomes a MissingNo. form (missingno.svg, the 404 page's sprites) that links to the
+// 404 page (/missingno is no page, so the site shows 404.html). Any tile with some of it on the page and not under a
+// card, even a sliver: the rest shows through the card like the other tiles, and the link covers only the free part,
+// so the card keeps its own clicks. If the layout later covers all of it (or the wall is rebuilt), another one is picked.
+const EGG_FORMS = ['missingno-rb', 'missingno-y', 'ghost', 'fossil-aerodactyl', 'fossil-kabutops', 'fossil-aerodactyl-rg', 'fossil-kabutops-rg']
+const eggForm = EGG_FORMS[Math.floor(Math.random() * EGG_FORMS.length)]
+let eggTile = null, eggBefore = ''
+/** The biggest rectangle of a tile that is on the page and clear of every card (4 px apart), or null if none is at
+ *  least 4 px each way. A card over one side leaves the other side; over a corner, the bigger of the two strips. */
+function eggFree(tile, covers, W, H, wallTop) {
+  const t = tile.getBoundingClientRect()
+  let r = { left: Math.max(t.left, 0), right: Math.min(t.right, W), top: t.top, bottom: Math.min(t.bottom, wallTop + H) }
+  const area = (q) => (q.right - q.left >= 4 && q.bottom - q.top >= 4 ? (q.right - q.left) * (q.bottom - q.top) : 0)
+  if (!area(r)) return null
+  for (const c of covers) {
+    const cl = c.left - 4, cr = c.right + 4, ct = c.top - 4, cb = c.bottom + 4
+    if (cl >= r.right || cr <= r.left || ct >= r.bottom || cb <= r.top) continue
+    const parts = [{ ...r, right: cl }, { ...r, left: cr }, { ...r, bottom: ct }, { ...r, top: cb }].filter(area)
+    if (!parts.length) return null
+    r = parts.reduce((a, b) => (area(b) > area(a) ? b : a))
+  }
+  return r
+}
+function placeEgg() {
+  const wall = document.getElementById('wall').getBoundingClientRect()
+  const W = document.documentElement.clientWidth, H = document.body.scrollHeight
+  const covers = [...document.querySelectorAll('.plate, main > .card, .kofi, footer')].map((el) => el.getBoundingClientRect())
+  const layer = document.getElementById('wallEgg')
+  let free = eggTile && eggTile.isConnected && eggFree(eggTile, covers, W, H, wall.top)
+  if (!free) {
+    if (eggTile && eggTile.isConnected) { eggTile.classList.remove('egg', 'hover'); eggTile.innerHTML = eggBefore }
+    const choices = [...document.querySelectorAll('#wall .tile')].map((t) => [t, eggFree(t, covers, W, H, wall.top)]).filter(([, f]) => f)
+    layer.innerHTML = ''
+    eggTile = null
+    if (!choices.length) return
+    ;[eggTile, free] = choices[Math.floor(Math.random() * choices.length)]
+    eggBefore = eggTile.innerHTML
+    const px = 56 * Math.max(1, Math.floor((parseFloat(eggTile.style.width) - 14) / 56))
+    eggTile.classList.add('egg')
+    eggTile.innerHTML = `<svg width="${px}" height="${px}" viewBox="0 0 56 56"><use href="/missingno.svg#${eggForm}"/></svg>`
+    layer.innerHTML = '<a href="/missingno" tabindex="-1"></a>'
+    const link = layer.firstElementChild
+    link.addEventListener('mouseenter', () => eggTile && eggTile.classList.add('hover'))
+    link.addEventListener('mouseleave', () => eggTile && eggTile.classList.remove('hover'))
+  }
+  const link = layer.firstElementChild
+  link.style.left = `${free.left - wall.left}px`
+  link.style.top = `${free.top - wall.top}px`
+  link.style.width = `${free.right - free.left}px`
+  link.style.height = `${free.bottom - free.top}px`
+}
 
 // ---------- Live top of the Invitational standings ----------
 // Minimal CSV reader for the sheet export (quoted fields, commas inside quotes).
