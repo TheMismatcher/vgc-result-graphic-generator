@@ -57,7 +57,13 @@ export const makeCores = (theme?: SideTheme, loud = false): CoresTemplate => ({
               {e.pokemon.map((p) => (
                 <div className="mon">
                   <img className="us-render" src={sprites.render(p)} alt="" />
-                  <div className="us-name">{getPokemon(p)?.name}</div>
+                  <FitText
+                    className="us-name"
+                    text={getPokemon(p)?.name ?? ''}
+                    max={22}
+                    width={e.pokemon.length === 3 ? 140 : 210}
+                    wrap
+                  />
                 </div>
                 
               ))}

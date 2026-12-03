@@ -251,6 +251,7 @@ export function FitText({
   weight = 900,
   italic = true,
   uppercase = true,
+  wrap = false,
   family = 'Montserrat',
   className = '',
   style,
@@ -262,12 +263,17 @@ export function FitText({
   weight?: number
   italic?: boolean
   uppercase?: boolean
+  wrap?: boolean
   family?: string // font to measure with (the element's CSS must use the same font)
   className?: string
   style?: CSSProperties
 }) {
   useFontsReady()
-  const measured = textWidth(uppercase ? text.toUpperCase() : text, `${italic ? 'italic ' : ''}${weight} ${max}px ${family}`) * 1.08 // room for the outline
+  const displayText = uppercase ? text.toUpperCase() : text
+  const font = `${italic ? 'italic ' : ''}${weight} ${max}px ${family}`
+  const measured = (wrap
+    ? Math.max(0, ...displayText.split(/\s+/).map((word) => textWidth(word, font)))
+    : textWidth(displayText, font)) * 1.08 // room for the outline
   // Shrinks to fit; past `min` it keeps shrinking a little (to 80% of it, never below 12px), and beyond
   // that the text is cut off with an ellipsis, so a very long name never spills out of its box or
   // turns unreadably small.
@@ -276,7 +282,7 @@ export function FitText({
   const size = measured > width ? Math.max(floor, fit) : max
   const tooLong = measured > width && fit < floor
   return (
-    <div className={className} style={{ fontSize: size, whiteSpace: 'nowrap', ...(tooLong ? { maxWidth: width, overflow: 'hidden', textOverflow: 'ellipsis' } : null), ...style }}>
+    <div className={className} style={{ fontSize: size, whiteSpace: wrap ? 'normal' : 'nowrap', ...(tooLong ? { maxWidth: width, overflow: 'hidden', textOverflow: 'ellipsis' } : null), ...style }}>
       {text}
     </div>
   )
