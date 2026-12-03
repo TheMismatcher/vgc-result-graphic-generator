@@ -3,7 +3,7 @@ import { CORES_TEMPLATES } from '../templates/registry'
 import { eventInfo } from '../lib/event'
 import { percent } from '../lib/usage'
 import { Preview } from '../components/Preview'
-import { Button, Card, Field, Input } from '../components/ui'
+import { Button, Card } from '../components/ui'
 import { TournamentForm } from '../components/TournamentForm'
 import { t } from '../i18n'
 
