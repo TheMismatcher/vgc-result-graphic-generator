@@ -33,9 +33,11 @@ export function Scaled({ width, height, maxWidth, children, nodeRef, fitViewport
       const availableWidth = Math.min(el.clientWidth, maxWidth ?? Infinity)
       // Wide screens: the Preview sits in a sticky column, so the whole graphic should fit on screen.
       // Phones (one column, below lg): the page scrolls past the header, so the graphic takes the full width.
-      const fitHeight = fitViewport && window.innerWidth >= 1024
+      // Both go by the layout viewport (media query, clientHeight), which pinch-zoom doesn't change; Safari's
+      // window.innerWidth/innerHeight shrink while zoomed in, which used to shrink the preview with them.
+      const fitHeight = fitViewport && window.matchMedia('(min-width: 1024px)').matches
       const headerHeight = fitHeight ? header?.offsetHeight ?? 0 : 0
-      const availableHeight = fitHeight ? Math.max(0, window.innerHeight - headerHeight - 200) : Infinity
+      const availableHeight = fitHeight ? Math.max(0, document.documentElement.clientHeight - headerHeight - 200) : Infinity
       setScale(Math.min(availableWidth / width, availableHeight / height))
     }
     const ro = new ResizeObserver(resize)
