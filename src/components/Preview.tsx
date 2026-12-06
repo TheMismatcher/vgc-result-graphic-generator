@@ -31,8 +31,11 @@ export function Scaled({ width, height, maxWidth, children, nodeRef, fitViewport
     const header = document.getElementById('app-header')
     const resize = () => {
       const availableWidth = Math.min(el.clientWidth, maxWidth ?? Infinity)
-      const headerHeight = fitViewport ? header?.offsetHeight ?? 0 : 0
-      const availableHeight = fitViewport ? Math.max(0, window.innerHeight - headerHeight - 200) : Infinity
+      // Wide screens: the Preview sits in a sticky column, so the whole graphic should fit on screen.
+      // Phones (one column, below lg): the page scrolls past the header, so the graphic takes the full width.
+      const fitHeight = fitViewport && window.innerWidth >= 1024
+      const headerHeight = fitHeight ? header?.offsetHeight ?? 0 : 0
+      const availableHeight = fitHeight ? Math.max(0, window.innerHeight - headerHeight - 200) : Infinity
       setScale(Math.min(availableWidth / width, availableHeight / height))
     }
     const ro = new ResizeObserver(resize)
@@ -66,6 +69,7 @@ export function Preview<T extends Template>({
   showTemplates=true,
   photos,
   controls,
+  nested = false,
 }: {
   templates: T[]
   selectedId: string
@@ -76,6 +80,7 @@ export function Preview<T extends Template>({
   showTemplates?: boolean //show on all but standings by default
   photos?: { players: Player[]; onChange: (uid: string, patch: Partial<Player>) => void } // drag / zoom player photos in the preview
   controls?: ReactNode // extra settings for the selected style (e.g. Sports Page headline), under the switches
+  nested?: boolean // inside another card (Standings on phones): a thinner frame, so the graphic gets more of the width
 }) {
   // "Condense similar styles": the same templates, with similar styles sharing one card and a Style switch.
   const { condenseStyles, looks } = useDisplay()
@@ -221,8 +226,9 @@ export function Preview<T extends Template>({
     }
   }
 
+  const Frame = nested ? NestedFrame : Card
   return (
-    <Card className="space-y-4" data-tour="preview">
+    <Frame className="space-y-4" data-tour="preview">
       {saved && createPortal(
         <div className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-black/80 p-4" onClick={closeSaved}>
           <img src={saved.url} alt={t('ui.preview.imageAlt')} className="max-h-[65vh] max-w-full rounded-lg object-contain shadow-lg" onClick={(e) => e.stopPropagation()} />
@@ -365,7 +371,7 @@ export function Preview<T extends Template>({
       )}
 
       <div
-        className={`rounded-xl bg-slate-100 p-2 ${custom && backdrop ? 'cursor-grab touch-none select-none active:cursor-grabbing' : ''} ${photos ? '[&_img[data-photo]]:cursor-grab [&_img[data-photo]]:touch-none' : ''}`}
+        className={`rounded-xl bg-slate-100 p-1 sm:p-2 ${custom && backdrop ? 'cursor-grab touch-none select-none active:cursor-grabbing' : ''} ${photos ? '[&_img[data-photo]]:cursor-grab [&_img[data-photo]]:touch-none' : ''}`}
         onPointerDown={drag}
       >
         <BackdropContext.Provider value={{ ...backdropCtx, backdrop: dragging ?? backdrop }}>
@@ -405,8 +411,13 @@ export function Preview<T extends Template>({
           )}
         </div>
       }
-      </Card>
+      </Frame>
   )
+}
+
+/** The Preview's frame inside another card: a plain border with little padding. */
+function NestedFrame({ children, className = '', ...rest }: { children: ReactNode; className?: string; 'data-tour'?: string }) {
+  return <section {...rest} className={`rounded-xl border border-slate-200 bg-white p-2 sm:p-4 ${className}`}>{children}</section>
 }
 
 /** Layout button names. The registry keeps the English label for the review sheet; what people see comes from here. */

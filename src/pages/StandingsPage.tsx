@@ -37,7 +37,7 @@ function CustomTabPanel(props: TabPanelProps) {
       aria-labelledby={`simple-tab-${index}`}
       {...other}
     >
-      {value === index && <Box sx={{ p: 3 }}>{children}</Box>}
+      {value === index && <Box sx={{ px: { xs: 0, sm: 3 }, py: { xs: 2, sm: 3 } }}>{children}</Box>}
     </div>
   );
 }
@@ -117,6 +117,7 @@ export function StandingsPage({
       showTemplates={false}
       controls={sportsControls || cardControls}
       photos={{ players: state.players, onChange: (uid, patch) => setPlayers((ps) => ps.map((p) => (p.uid === uid ? { ...p, ...patch } : p))) }}
+      nested={previewInPicker}
     />
   )
 
