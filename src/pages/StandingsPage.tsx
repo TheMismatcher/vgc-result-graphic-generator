@@ -13,6 +13,7 @@ import { BulkTeamSheetImport } from '../components/BulkTeamSheetImport'
 import { Button, Card, Field, Input } from '../components/ui'
 import { autoDeck, autoHeadline } from '../templates/sports-page'
 import { CardColorField } from '../components/CardColorField'
+import { PhotoNudge } from '../components/PhotoNudge'
 import { Box, Tab, Tabs, useMediaQuery } from '@mui/material'
 import React, { type ReactNode } from 'react'
 import type { StandingsTemplate } from '../templates/types'
@@ -103,6 +104,10 @@ export function StandingsPage({
       return next
     })
 
+  const setPhoto = (uid: string, patch: Partial<Player>) => setPlayers((ps) => ps.map((p) => (p.uid === uid ? { ...p, ...patch } : p)))
+  // Photo layouts with players missing a photo: add them here, or switch to the style's layout without photos.
+  const photoNudge = <PhotoNudge template={template} templates={STANDINGS_TEMPLATES} players={state.players} onSelect={onSelect} onPhoto={setPhoto} />
+
   // Phones (one column): on the Templates tab the Preview sits between the Layout row and the style cards.
   const oneColumn = useMediaQuery('(max-width: 1023.98px)')
   const previewInPicker = oneColumn && inputTab === 0
@@ -115,8 +120,8 @@ export function StandingsPage({
       render={render}
       allowCP
       showTemplates={false}
-      controls={sportsControls || cardControls}
-      photos={{ players: state.players, onChange: (uid, patch) => setPlayers((ps) => ps.map((p) => (p.uid === uid ? { ...p, ...patch } : p))) }}
+      controls={<>{photoNudge}{sportsControls || cardControls}</>}
+      photos={{ players: state.players, onChange: setPhoto }}
       nested={previewInPicker}
     />
   )
